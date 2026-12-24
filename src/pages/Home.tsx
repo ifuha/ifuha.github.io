@@ -102,7 +102,7 @@ function Profile() {
             <img
               src="/icon.png"
               alt="ifuhaのアイコン"
-              className="relative size-[70%] rounded-full object-cover"
+              className="relative size-[70%] rounded-full border-3 border-ink object-cover lg:border-5"
             />
           </div>
           <Cross className="top-3 right-3" />
