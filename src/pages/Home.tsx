@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Barcode } from '../Barcode.tsx'
 import { two } from '../format.ts'
+import { Landscape } from '../Landscape.tsx'
 import { Contour, Cross, Dimension, Globe, Levels, RingCode } from '../marks.tsx'
 import { reducedMotion } from '../motion.ts'
 import { PageHeading } from '../PageHeading.tsx'
@@ -39,7 +40,7 @@ function Cell({
     <div className={`relative grid min-h-0 min-w-0 place-items-center overflow-hidden ${className}`}>
       <span
         aria-hidden="true"
-        className="absolute top-1.5 left-2 font-mono text-micro text-dim"
+        className="absolute top-1.5 left-2 bg-paper px-1 font-mono text-micro text-dim"
       >
         {no}
       </span>
@@ -60,7 +61,8 @@ function Profile() {
         profile
       </PageHeading>
 
-      <div className="grid min-h-0 flex-1 grid-cols-[2fr_3fr] grid-rows-[1fr_1fr_1fr_1fr] lg:grid-cols-[5fr_2fr_4fr] lg:grid-rows-3">
+      <div className="relative isolate grid min-h-0 flex-1 grid-cols-[2fr_3fr] grid-rows-[1fr_1fr_1fr_1fr] lg:grid-cols-[5fr_2fr_4fr] lg:grid-rows-3">
+        <Landscape className="pointer-events-none absolute inset-0 -z-1 size-full font-mono text-ascii select-none" />
         <Cell no="A1" className="col-span-2 row-span-2 border-b-2 lg:col-span-1 lg:row-span-3 lg:border-r-2 lg:border-b-0">
           <div>
             <Dome />
@@ -76,7 +78,7 @@ function Profile() {
           <Cross className="right-[7%] bottom-[18%] text-signal max-lg:hidden" />
           <span
             aria-hidden="true"
-            className="absolute top-12 left-3 font-mono text-micro tracking-[0.3em] text-dim [writing-mode:vertical-rl] max-lg:hidden"
+            className="absolute top-12 left-3 bg-paper py-1 font-mono text-micro tracking-[0.3em] text-dim [writing-mode:vertical-rl] max-lg:hidden"
           >
             IFUHA.GITHUB.IO
           </span>
@@ -85,7 +87,7 @@ function Profile() {
           <RingCode value="ifuha" className="absolute bottom-6 left-10 size-14 max-lg:hidden" />
         </Cell>
 
-        <Cell no="B1" className="border-r-2 border-b-2">
+        <Cell no="B1" className="bg-paper border-r-2 border-b-2">
           <Globe
             spin={reducedMotion() ? undefined : 8}
             className="size-[min(26vw,13svh)] lg:size-[min(12vw,22svh)]"
@@ -107,20 +109,20 @@ function Profile() {
           <Cross className="bottom-3 left-3" />
           <span
             aria-hidden="true"
-            className="absolute right-3 bottom-2 font-mono text-micro text-dim"
+            className="absolute right-3 bottom-2 bg-paper px-1 font-mono text-micro text-dim"
           >
             FIG.01
           </span>
           <div aria-hidden="true" className="hatch absolute top-0 left-10 h-3 w-1/4 max-lg:hidden" />
         </Cell>
-        <Cell no="B2" className="border-r-2 lg:border-b-2">
+        <Cell no="B2" className="bg-paper border-r-2 lg:border-b-2">
           <Contour
             motion="sway"
             value={__COMMIT__}
             className="size-[min(28vw,14svh)] lg:size-[min(12vw,22svh)]"
           />
         </Cell>
-        <Cell no="B3" className="border-r-2 max-lg:hidden">
+        <Cell no="B3" className="bg-paper border-r-2 max-lg:hidden">
           <div className="w-3/4">
             <Barcode value={__COMMIT__} className="h-[8svh] w-full" />
             <p aria-hidden="true" className="mt-2 text-center font-mono text-micro tracking-[0.4em]">

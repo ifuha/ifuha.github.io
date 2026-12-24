@@ -129,7 +129,7 @@ export function Dimension({ label, className = '' }: MarkProps & { label: string
     >
       <span className="h-2 border-l" />
       <span className="flex-1 border-t" />
-      {label}
+      <span className="bg-paper px-1">{label}</span>
       <span className="flex-1 border-t" />
       <span className="h-2 border-l" />
     </div>
