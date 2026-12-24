@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter } from '@tanstack/react-router'
 import { Layout } from './Layout.tsx'
+import { About } from './pages/About.tsx'
 import { Home } from './pages/Home.tsx'
 import { NotFound } from './pages/NotFound.tsx'
 import { Works } from './pages/Works.tsx'
@@ -9,6 +10,7 @@ const root = createRootRoute({ component: Layout, notFoundComponent: NotFound })
 const routeTree = root.addChildren([
   createRoute({ getParentRoute: () => root, path: '/', component: Home }),
   createRoute({ getParentRoute: () => root, path: '/works', component: Works }),
+  createRoute({ getParentRoute: () => root, path: '/about', component: About }),
 ])
 
 export const router = createRouter({

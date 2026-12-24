@@ -7,8 +7,6 @@ import { reducedMotion } from '../motion.ts'
 import { PageHeading } from '../PageHeading.tsx'
 import { works } from '../works.ts'
 
-const stack = ['.NET', 'C#', 'React', 'TypeScript']
-
 function Dome({ className = '' }: { className?: string }) {
   return (
     <svg
@@ -50,7 +48,7 @@ function Cell({
 }
 
 /** Fills the rest of the first screen below the menu: name, icon and update strip. */
-function Profile() {
+export function Home() {
   return (
     <section
       id="profile"
@@ -169,34 +167,5 @@ function Profile() {
         </div>
       </div>
     </section>
-  )
-}
-
-function Stack() {
-  return (
-    <section id="stack" aria-labelledby="stack-title" className="border-b-2">
-      <PageHeading id="stack-title" level="h2">
-        stack
-      </PageHeading>
-      <ul className="grid grid-cols-2 gap-px bg-ink sm:grid-cols-4">
-        {stack.map((name) => (
-          <li
-            key={name}
-            className="bg-paper px-4 py-6 font-display text-2xl leading-none sm:px-6 sm:py-10"
-          >
-            {name}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
-export function Home() {
-  return (
-    <>
-      <Profile />
-      <Stack />
-    </>
   )
 }

@@ -8,7 +8,7 @@
     "predev": "test -f public/icon.png || pnpm icon",
     "dev": "vite",
     "prebuild": "pnpm icon",
-    "build": "tsc -b && vite build && cp dist/index.html dist/works.html && cp dist/index.html dist/404.html",
+    "build": "tsc -b && vite build && for page in works about 404; do cp dist/index.html dist/$page.html; done",
     "lint": "oxlint",
     "preview": "vite preview"
   },
