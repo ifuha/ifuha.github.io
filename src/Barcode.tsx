@@ -16,10 +16,30 @@ const CODE39: Record<string, string> = {
   D: 'nnnnwwnnw',
   E: 'wnnnwwnnn',
   F: 'nnwnwwnnn',
+  G: 'nnnnnwwnw',
+  H: 'wnnnnwwnn',
+  I: 'nnwnnwwnn',
+  J: 'nnnnwwwnn',
+  K: 'wnnnnnnww',
+  L: 'nnwnnnnww',
+  M: 'wnwnnnnwn',
+  N: 'nnnnwnnww',
+  O: 'wnnnwnnwn',
+  P: 'nnwnwnnwn',
+  Q: 'nnnnnnwww',
+  R: 'wnnnnnwwn',
+  S: 'nnwnnnwwn',
+  T: 'nnnnwnwwn',
+  U: 'wwnnnnnnw',
+  V: 'nwwnnnnnw',
+  W: 'wwwnnnnnn',
+  X: 'nwnnwnnnw',
+  Y: 'wwnnwnnnn',
+  Z: 'nwwnwnnnn',
   '*': 'nwnnwnwnn',
 }
 
-/** Scannable Code 39 barcode of a hexadecimal value. */
+/** Scannable Code 39 barcode. The value may hold letters (read as capitals) and digits. */
 export function Barcode({ value, className }: { value: string; className?: string }) {
   let x = 0
   let path = ''
