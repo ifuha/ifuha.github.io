@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Barcode } from '../Barcode.tsx'
 import { two } from '../format.ts'
-import { Landscape } from '../Landscape.tsx'
+import { Landscape } from '../landscape/Landscape.tsx'
 import { Contour, Cross, Dimension, Globe, Levels, RingCode } from '../marks.tsx'
 import { reducedMotion } from '../motion.ts'
 import { PageHeading } from '../PageHeading.tsx'
@@ -62,7 +62,7 @@ function Profile() {
       </PageHeading>
 
       <div className="relative isolate grid min-h-0 flex-1 grid-cols-[2fr_3fr] grid-rows-[1fr_1fr_1fr_1fr] lg:grid-cols-[5fr_2fr_4fr] lg:grid-rows-3">
-        <Landscape className="pointer-events-none absolute inset-0 -z-1 size-full font-mono text-ascii select-none" />
+        <Landscape className="pointer-events-none absolute inset-0 -z-1 size-full font-mono select-none" />
         <Cell no="A1" className="col-span-2 row-span-2 border-b-2 lg:col-span-1 lg:row-span-3 lg:border-r-2 lg:border-b-0">
           <div>
             <Dome />
