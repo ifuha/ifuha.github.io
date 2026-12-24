@@ -22,6 +22,7 @@
   --animate-slide-x: slide-x 1.2s linear infinite;
   --animate-sweep: sweep 2.4s ease-in-out infinite alternate;
 
+  --animate-sway: sway 4s ease-in-out infinite alternate;
   --animate-print: print 2s both;
 
   /* Fed out line by line, then dropped clear of the slot. */
@@ -36,6 +37,14 @@
     }
     to {
       transform: translateY(1.25rem);
+    }
+  }
+  @keyframes sway {
+    from {
+      transform: rotate(-24deg);
+    }
+    to {
+      transform: rotate(24deg);
     }
   }
   @keyframes draw {

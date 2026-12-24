@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Barcode } from './Barcode.tsx'
+import { reducedMotion } from './motion.ts'
 import { Contour, Cross, Globe, Levels, RingCode } from './marks.tsx'
 
 const MIN_MS = 2000
@@ -19,13 +20,13 @@ function assets(): Promise<unknown>[] {
 function Background() {
   return (
     <div className="absolute inset-0 text-dim">
-      <Globe spin className="absolute top-[6%] left-[5%] size-28 text-ink sm:size-48" />
+      <Globe spin={3} className="absolute top-[6%] left-[5%] size-28 text-ink sm:size-48" />
       <RingCode
         value={__COMMIT__}
         className="absolute top-[8%] right-[8%] size-20 animate-turn-fast text-ink sm:size-32"
       />
       <Contour
-        draw
+        motion="draw"
         value={__COMMIT__}
         className="absolute right-[4%] bottom-[7%] size-32 text-ink sm:size-56"
       />
@@ -71,7 +72,7 @@ export function Loader({ onOpen }: { onOpen: () => void }) {
   const open = progress === 1
 
   useEffect(() => {
-    const minimum = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : MIN_MS
+    const minimum = reducedMotion() ? 1 : MIN_MS
     const pending = assets()
     const start = performance.now()
     let settled = 0

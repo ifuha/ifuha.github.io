@@ -18,7 +18,8 @@ const TURN = Array.from({ length: 13 }, (_, i) =>
   Math.abs(48 * Math.cos((i / 12) * Math.PI)).toFixed(1),
 ).join(';')
 
-export function Globe({ className, spin = false }: MarkProps & { spin?: boolean }) {
+/** `spin` is the number of seconds half a turn takes. */
+export function Globe({ className, spin }: MarkProps & { spin?: number }) {
   return (
     <svg
       viewBox="-60 -60 120 120"
@@ -34,12 +35,12 @@ export function Globe({ className, spin = false }: MarkProps & { spin?: boolean 
         <path d="M-48 0H48" />
         {Array.from({ length: MERIDIANS }, (_, i) => (
           <ellipse key={i} rx={Math.abs(48 * Math.cos((i / MERIDIANS) * Math.PI))} ry="48">
-            {spin && (
+            {spin !== undefined && (
               <animate
                 attributeName="rx"
                 values={TURN}
-                dur="3s"
-                begin={`${(-3 * i) / MERIDIANS}s`}
+                dur={`${spin}s`}
+                begin={`${(-spin * i) / MERIDIANS}s`}
                 repeatCount="indefinite"
               />
             )}
@@ -60,8 +61,8 @@ export function Globe({ className, spin = false }: MarkProps & { spin?: boolean 
 export function Contour({
   value,
   className,
-  draw = false,
-}: MarkProps & { value: string; draw?: boolean }) {
+  motion,
+}: MarkProps & { value: string; motion?: 'draw' | 'sway' }) {
   const digits = [...value].map((c) => parseInt(c, 16) / 15)
   const paths = Array.from({ length: 9 }, (_, ring) => {
     const scale = (ring + 1) * 4.6
@@ -89,10 +90,10 @@ export function Contour({
         <path
           key={ring}
           d={d}
-          pathLength={draw ? 1 : undefined}
-          strokeDasharray={draw ? 1 : undefined}
-          className={draw ? 'animate-draw' : undefined}
-          style={draw ? { animationDelay: `${ring * -0.2}s` } : undefined}
+          pathLength={motion === 'draw' ? 1 : undefined}
+          strokeDasharray={motion === 'draw' ? 1 : undefined}
+          className={motion && { draw: 'animate-draw', sway: 'motion-safe:animate-sway' }[motion]}
+          style={motion && { animationDelay: `${ring * -0.2}s` }}
         />
       ))}
       <path d="M0-60V60M-60 0H60" strokeWidth="0.4" />

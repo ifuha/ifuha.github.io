@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Barcode } from '../Barcode.tsx'
 import { two } from '../format.ts'
 import { Contour, Cross, Dimension, Globe, Levels, RingCode } from '../marks.tsx'
+import { reducedMotion } from '../motion.ts'
 import { PageHeading } from '../PageHeading.tsx'
 import { works } from '../works.ts'
 
@@ -85,7 +86,10 @@ function Profile() {
         </Cell>
 
         <Cell no="B1" className="border-r-2 border-b-2">
-          <Globe className="size-[min(26vw,13svh)] lg:size-[min(12vw,22svh)]" />
+          <Globe
+            spin={reducedMotion() ? undefined : 8}
+            className="size-[min(26vw,13svh)] lg:size-[min(12vw,22svh)]"
+          />
         </Cell>
         <Cell no="C1" className="row-span-2 lg:col-start-3 lg:row-span-3 lg:row-start-1">
           <div className="relative grid size-[min(52vw,34svh)] place-items-center lg:size-[min(25vw,46svh)]">
@@ -110,7 +114,11 @@ function Profile() {
           <div aria-hidden="true" className="hatch absolute top-0 left-10 h-3 w-1/4 max-lg:hidden" />
         </Cell>
         <Cell no="B2" className="border-r-2 lg:border-b-2">
-          <Contour value={__COMMIT__} className="size-[min(28vw,14svh)] lg:size-[min(12vw,22svh)]" />
+          <Contour
+            motion="sway"
+            value={__COMMIT__}
+            className="size-[min(28vw,14svh)] lg:size-[min(12vw,22svh)]"
+          />
         </Cell>
         <Cell no="B3" className="border-r-2 max-lg:hidden">
           <div className="w-3/4">

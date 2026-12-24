@@ -22,10 +22,10 @@ export const works: Work[] = [
     url: 'https://github.com/ifuha/ningyoutukai',
   },
   {
-    name: 'MemeCells',
-    description: 'ミーム専用のSNS',
+    name: 'Tsugite',
+    description: '日本の職人と応援する人をつなぐマップ',
     stack: 'C# / .NET / Next.js',
-    created: '2026.03',
-    url: 'https://meme-cells.vercel.app',
+    created: '2026.08',
+    url: 'https://tsugite26.vercel.app',
   },
 ]

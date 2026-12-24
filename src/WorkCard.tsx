@@ -2,6 +2,7 @@ import { type AnimationEvent, type CSSProperties, useEffect, useRef, useState } 
 import { Barcode } from './Barcode.tsx'
 import { two } from './format.ts'
 import { RingCode } from './marks.tsx'
+import { reducedMotion } from './motion.ts'
 import type { Work } from './works.ts'
 
 type Phase = 'waiting' | 'printing' | 'done'
@@ -9,9 +10,7 @@ type Phase = 'waiting' | 'printing' | 'done'
 /** A label that is printed out of its slot when it first scrolls into view. */
 export function WorkCard({ work, index }: { work: Work; index: number }) {
   const ref = useRef<HTMLLIElement>(null)
-  const [phase, setPhase] = useState<Phase>(() =>
-    matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'waiting',
-  )
+  const [phase, setPhase] = useState<Phase>(() => (reducedMotion() ? 'done' : 'waiting'))
 
   useEffect(() => {
     const observer = new IntersectionObserver(
