@@ -3,8 +3,7 @@ export type Work = {
   description: string
   stack: string
   created: string
-  /** Omitted while there is no public page to link to. */
-  url?: string
+  url: string
 }
 
 export const works: Work[] = [
@@ -23,9 +22,10 @@ export const works: Work[] = [
     url: 'https://github.com/ifuha/ningyoutukai',
   },
   {
-    name: 'viewRepo',
-    description: 'GitHubリポジトリの技術構成を検出して見せるアプリ',
-    stack: 'PHP / Laravel / React',
-    created: '2026.09',
+    name: 'MemeCells',
+    description: 'ミーム専用のSNS',
+    stack: 'C# / .NET / Next.js',
+    created: '2026.03',
+    url: 'https://meme-cells.vercel.app',
   },
 ]

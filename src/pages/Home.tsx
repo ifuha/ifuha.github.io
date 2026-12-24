@@ -1,47 +1,11 @@
-import { type ReactNode, useCallback, useState } from 'react'
-import { Barcode } from './Barcode.tsx'
-import { Loader } from './Loader.tsx'
-import { Contour, Cross, Dimension, Globe, Levels, RingCode } from './marks.tsx'
-import { Readout } from './Readout.tsx'
-import { works } from './works.ts'
-
-const nav = [
-  { label: 'profile', href: '#profile' },
-  { label: 'works', href: '#works' },
-  { label: 'stack', href: '#stack' },
-  { label: 'github', href: 'https://github.com/ifuha' },
-]
+import type { ReactNode } from 'react'
+import { Barcode } from '../Barcode.tsx'
+import { two } from '../format.ts'
+import { Contour, Cross, Dimension, Globe, Levels, RingCode } from '../marks.tsx'
+import { PageHeading } from '../PageHeading.tsx'
+import { works } from '../works.ts'
 
 const stack = ['.NET', 'C#', 'React', 'TypeScript']
-
-const invert =
-  'hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper focus-visible:outline-none'
-
-const two = (n: number) => String(n).padStart(2, '0')
-
-function Section({
-  id,
-  note,
-  children,
-}: {
-  id: string
-  note: string
-  children: ReactNode
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className="border-b-2">
-      <div className="flex items-center justify-between border-b-2 px-4 py-2 sm:px-6">
-        <h2 id={`${id}-title`} className="font-display text-3xl leading-none">
-          {id}
-        </h2>
-        <span aria-hidden="true" className="font-mono text-micro text-dim">
-          {note}
-        </span>
-      </div>
-      {children}
-    </section>
-  )
-}
 
 function Dome({ className = '' }: { className?: string }) {
   return (
@@ -83,43 +47,17 @@ function Cell({
   )
 }
 
-/** Fills exactly one screen: menu, name, icon and update strip. */
+/** Fills the rest of the first screen below the menu: name, icon and update strip. */
 function Profile() {
   return (
     <section
       id="profile"
       aria-labelledby="profile-title"
-      className="flex h-svh min-h-[560px] flex-col border-b-2"
+      className="flex h-(--screen) flex-col border-b-2"
     >
-      <nav aria-label="メイン" className="grid shrink-0 grid-cols-4 border-b-2">
-        {nav.map(({ label, href }) => (
-          <a
-            key={label}
-            href={href}
-            className={`flex h-11 items-center justify-center border-ink font-dot text-base font-extrabold not-first:border-l-2 ${invert}`}
-          >
-            {label}
-          </a>
-        ))}
-      </nav>
-      <div aria-hidden="true" className="ticks-x h-2 shrink-0 border-b-2" />
-
-      <div className="flex shrink-0 items-stretch border-b-2">
-        <h2 id="profile-title" className="px-4 py-2 font-display text-3xl leading-none sm:px-6">
-          profile
-        </h2>
-        <div
-          aria-hidden="true"
-          className="flex flex-1 items-center justify-end gap-4 pr-4 font-mono text-micro text-dim"
-        >
-          <span className="max-lg:hidden">SHEET 01/01</span>
-          <span className="max-sm:hidden">
-            <Readout />
-          </span>
-          <span>REV {__REVISION__}</span>
-        </div>
-        <div aria-hidden="true" className="hatch w-12 border-l-2 sm:w-32" />
-      </div>
+      <PageHeading id="profile-title" level="h2">
+        profile
+      </PageHeading>
 
       <div className="grid min-h-0 flex-1 grid-cols-[2fr_3fr] grid-rows-[1fr_1fr_1fr_1fr] lg:grid-cols-[5fr_2fr_4fr] lg:grid-rows-3">
         <Cell no="A1" className="col-span-2 row-span-2 border-b-2 lg:col-span-1 lg:row-span-3 lg:border-r-2 lg:border-b-0">
@@ -223,71 +161,31 @@ function Profile() {
   )
 }
 
-export default function App() {
-  const [loading, setLoading] = useState(true)
-  const finish = useCallback(() => setLoading(false), [])
+function Stack() {
+  return (
+    <section id="stack" aria-labelledby="stack-title" className="border-b-2">
+      <PageHeading id="stack-title" level="h2">
+        stack
+      </PageHeading>
+      <ul className="grid grid-cols-2 gap-px bg-ink sm:grid-cols-4">
+        {stack.map((name) => (
+          <li
+            key={name}
+            className="bg-paper px-4 py-6 font-display text-2xl leading-none sm:px-6 sm:py-10"
+          >
+            {name}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
 
+export function Home() {
   return (
     <>
-      <Loader onOpen={finish} />
-      <div inert={loading}>
-        <main>
-          <Profile />
-
-          <div className="mx-auto max-w-4xl border-ink lg:my-20 lg:border-2">
-            <Section id="works" note={`QTY ${two(works.length)}`}>
-              <ol className="divide-y divide-ink">
-                {works.map((work, i) => {
-                  const Row = work.url ? 'a' : 'div'
-                  return (
-                    <li key={work.name}>
-                      <Row
-                        href={work.url}
-                        className={`grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-4 sm:grid-cols-[1.5rem_2.5rem_1fr_1.4fr_auto] sm:gap-x-4 sm:px-6 ${work.url ? invert : ''}`}
-                      >
-                        <span className="font-dot font-extrabold max-sm:hidden">{two(i + 1)}</span>
-                        <RingCode value={work.name} className="size-8 sm:size-10" />
-                        <h3 className="font-display text-2xl leading-none">{work.name}</h3>
-                        <div className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2">
-                          <p className="text-sm">{work.description}</p>
-                          <p className="mt-0.5 font-mono text-xs">
-                            {work.stack}
-                            {!work.url && <span className="text-dim"> / 非公開</span>}
-                          </p>
-                        </div>
-                        <span className="font-dot font-extrabold">{work.created}</span>
-                      </Row>
-                    </li>
-                  )
-                })}
-              </ol>
-            </Section>
-
-            <Section id="stack" note={`QTY ${two(stack.length)}`}>
-              <ul className="grid grid-cols-2 gap-px bg-ink sm:grid-cols-4">
-                {stack.map((name) => (
-                  <li key={name} className="bg-paper px-4 py-4 font-display text-xl leading-none sm:px-6">
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            </Section>
-
-            <footer className="flex items-end justify-between gap-6 px-4 py-5 font-mono text-xs sm:px-6">
-              <div>
-                <Barcode value={__COMMIT__} className="h-7 w-[143px]" />
-                <p className="mt-1.5 tracking-[0.3em]">{__COMMIT__}</p>
-              </div>
-              <a
-                href={`https://github.com/ifuha/ifuha.github.io/commit/${__COMMIT__}`}
-                className="underline underline-offset-4 hover:no-underline"
-              >
-                source
-              </a>
-            </footer>
-          </div>
-        </main>
-      </div>
+      <Profile />
+      <Stack />
     </>
   )
 }

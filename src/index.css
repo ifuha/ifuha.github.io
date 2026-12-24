@@ -82,6 +82,13 @@
   background-repeat: no-repeat;
 }
 
+:root {
+  /* h-11 menu, its 2px rule and the 8px ruler */
+  --menu: 54px;
+  /* what is left of the first screen below the menu */
+  --screen: max(506px, calc(100svh - var(--menu)));
+}
+
 html {
   scroll-behavior: smooth;
 }

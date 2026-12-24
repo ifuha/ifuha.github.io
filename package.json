@@ -8,13 +8,14 @@
     "predev": "test -f public/icon.png || pnpm icon",
     "dev": "vite",
     "prebuild": "pnpm icon",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && cp dist/index.html dist/works.html && cp dist/index.html dist/404.html",
     "lint": "oxlint",
     "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/doto": "^5.3.1",
     "@fontsource/girassol": "^5.3.1",
+    "@tanstack/react-router": "^1.172.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
