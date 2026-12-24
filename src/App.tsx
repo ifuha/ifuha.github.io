@@ -2,137 +2,138 @@ import type { ReactNode } from 'react'
 import { Barcode } from './Barcode.tsx'
 import { works } from './works.ts'
 
+const nav = [
+  { label: 'profile', href: '#profile' },
+  { label: 'works', href: '#works' },
+  { label: 'stack', href: '#stack' },
+  { label: 'github', href: 'https://github.com/ifuha' },
+]
+
 const stack = ['.NET', 'C#', 'React', 'TypeScript']
 
-function Cross({ className }: { className: string }) {
+const invert =
+  'hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper focus-visible:outline-none'
+
+function Section({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <svg
-      viewBox="0 0 15 15"
-      aria-hidden="true"
-      className={`pointer-events-none absolute size-[15px] ${className}`}
-    >
-      <path d="M7.5 0v15M0 7.5h15" stroke="currentColor" />
-    </svg>
+    <section id={id} aria-labelledby={`${id}-title`}>
+      <h2
+        id={`${id}-title`}
+        className="border-b-(length:--line) px-[calc(32*var(--u))] py-[calc(9*var(--u))] font-display text-[calc(128*var(--u))] leading-none"
+      >
+        {id}
+      </h2>
+      {children}
+    </section>
   )
 }
 
-function Section({ no, title, children }: { no: string; title: string; children: ReactNode }) {
+function Hero() {
   return (
-    <section className="grid border-t border-line md:grid-cols-[10rem_1fr]">
-      <h2 className="flex gap-3 px-4 py-4 font-mono text-micro uppercase tracking-wider">
-        <span className="text-dim">{no}</span>
-        {title}
-      </h2>
-      <div className="md:border-l md:border-line">{children}</div>
-    </section>
+    <div className="hero relative h-[calc(939*var(--u))] border-b-(length:--line)">
+      <svg
+        viewBox="0 0 629 479"
+        aria-hidden="true"
+        className="absolute top-62 left-0 w-629 overflow-visible"
+        fill="none"
+        stroke="currentColor"
+      >
+        <path
+          d="M0 100A314.5 100 0 0 1 629 100zM0 379A314.5 100 0 0 0 629 379z"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <h1 className="absolute top-160 left-30 font-display text-[calc(260*var(--u))] leading-[calc(312*var(--u))]">
+        IFUHA
+      </h1>
+
+      <img
+        src="https://github.com/ifuha.png?size=1000"
+        alt="ifuhaのアイコン"
+        className="absolute top-0 right-32 size-688 rounded-full object-cover"
+      />
+
+      <svg viewBox="0 0 395 395" aria-hidden="true" className="absolute top-544 left-32 size-395">
+        <path d="M0 0h395v395H0z" />
+        <circle cx="197.5" cy="197.5" r="192" className="fill-paper" />
+        <path d="M197.5 395V208m-20 20 20-20 20 20" fill="none" stroke="currentColor" strokeWidth="5" />
+      </svg>
+
+      <p className="absolute top-690 right-0 left-427 h-249 border-t-(length:--line) pl-38 font-dot text-[calc(64*var(--u))] leading-[1.2] font-semibold">
+        update <time dateTime={__UPDATED__}>{__UPDATED__.slice(5).replace('-', '/')}</time>
+      </p>
+    </div>
   )
 }
 
 export default function App() {
   return (
-    <div className="p-4 sm:p-8">
-      <div className="relative mx-auto max-w-6xl border border-line">
-        <Cross className="-top-2 -left-2" />
-        <Cross className="-top-2 -right-2" />
-        <Cross className="-bottom-2 -left-2" />
-        <Cross className="-right-2 -bottom-2" />
-
-        <header>
-          <dl className="grid grid-cols-2 gap-y-3 px-4 py-4 font-mono text-micro uppercase tracking-wider sm:grid-cols-4">
-            {[
-              ['Site', 'ifuha.github.io'],
-              ['Rev', __COMMIT__],
-              ['Updated', __UPDATED__],
-              ['Works', String(works.length).padStart(2, '0')],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-dim">{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div
-            aria-hidden="true"
-            className="h-2 bg-[repeating-linear-gradient(90deg,var(--color-line)_0_1px,transparent_1px_8px)]"
-          />
-
-          <div className="relative border-t border-line px-4 pt-10 pb-6 sm:pt-16">
-            <h1
-              aria-label="ifuha"
-              className="text-[clamp(6rem,31vw,23rem)] leading-[0.8] font-bold tracking-[-0.07em]"
+    <div className="@container mx-auto max-w-[1920px]">
+      <div className="frame">
+        <nav aria-label="メイン" className="grid grid-cols-4 border-b-(length:--line)">
+          {nav.map(({ label, href }) => (
+            <a
+              key={label}
+              href={href}
+              className={`flex h-[max(2.75rem,calc(92*var(--u)))] items-center justify-center border-ink font-dot text-[max(0.875rem,calc(32*var(--u)))] font-extrabold not-first:border-l-(length:--line) ${invert}`}
             >
-              if<span className="text-accent">u</span>ha
-            </h1>
-            <p className="mt-10 flex items-center gap-2 font-mono text-micro sm:mt-16">
-              <span aria-hidden="true" className="size-2 bg-accent" />
-              Sometimes there's a “u” sometimes there isn't
-            </p>
-          </div>
-        </header>
+              {label}
+            </a>
+          ))}
+        </nav>
 
         <main>
-          <Section no="01" title="Works">
+          <Section id="profile">
+            <Hero />
+          </Section>
+
+          <Section id="works">
             <ol>
               {works.map((work, i) => (
-                <li key={work.name} className="border-line not-first:border-t max-md:border-t">
+                <li key={work.name} className="border-b-(length:--line)">
                   <a
                     href={work.url}
-                    className="grid grid-cols-[2rem_1fr_auto] gap-x-3 px-4 py-5 hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper focus-visible:outline-none"
+                    className={`grid grid-cols-[1fr_auto] items-end gap-x-6 gap-y-3 px-[calc(32*var(--u))] py-5 md:grid-cols-[4rem_1fr_1fr_auto] md:items-center md:py-8 ${invert}`}
                   >
-                    <span className="pt-1.5 font-mono text-micro">
+                    <span className="font-dot text-lg font-extrabold max-md:hidden">
                       {String(i + 1).padStart(2, '0')}
                     </span>
-                    <div>
-                      <h3 className="text-2xl font-bold tracking-tight">{work.name}</h3>
-                      <p className="mt-1 text-sm">{work.description}</p>
-                      <p className="mt-3 font-mono text-micro tracking-wider uppercase">
-                        {work.stack}
-                      </p>
+                    <h3 className="font-display text-4xl leading-none md:text-6xl">{work.name}</h3>
+                    <div className="max-md:order-last max-md:col-span-2">
+                      <p className="text-sm md:text-base">{work.description}</p>
+                      <p className="mt-1 font-mono text-xs">{work.stack}</p>
                     </div>
-                    <div className="flex flex-col items-end justify-between font-mono text-micro">
-                      <span>{work.created}</span>
-                      <span aria-hidden="true" className="text-base leading-none">
-                        ↗
-                      </span>
-                    </div>
+                    <span className="font-dot text-lg font-extrabold">{work.created}</span>
                   </a>
                 </li>
               ))}
             </ol>
           </Section>
 
-          <Section no="02" title="Stack">
-            <ul className="grid grid-cols-2 gap-px bg-line max-md:border-t max-md:border-line sm:grid-cols-4">
+          <Section id="stack">
+            <ul className="grid grid-cols-2 gap-(--line) border-b-(length:--line) bg-ink md:grid-cols-4">
               {stack.map((name) => (
-                <li key={name} className="bg-paper px-4 py-5 text-sm font-medium">
+                <li
+                  key={name}
+                  className="bg-paper px-[calc(32*var(--u))] py-6 font-display text-3xl leading-none md:py-10 md:text-4xl"
+                >
                   {name}
                 </li>
               ))}
             </ul>
           </Section>
-
-          <Section no="03" title="Link">
-            <a
-              href="https://github.com/ifuha"
-              className="flex justify-between border-line px-4 py-5 text-sm hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper focus-visible:outline-none max-md:border-t"
-            >
-              <span className="font-medium">GitHub</span>
-              <span className="font-mono text-micro">@ifuha ↗</span>
-            </a>
-          </Section>
         </main>
 
-        <footer className="flex items-end justify-between gap-6 border-t border-line px-4 py-6 font-mono text-micro">
+        <footer className="flex items-end justify-between gap-6 px-[calc(32*var(--u))] py-8 font-mono text-xs">
           <div>
             <Barcode value={__COMMIT__} className="h-10 w-[286px] max-w-full" />
-            <p className="mt-2 tracking-[0.3em] uppercase">{__COMMIT__}</p>
+            <p className="mt-2 tracking-[0.3em]">{__COMMIT__}</p>
           </div>
           <a
             href={`https://github.com/ifuha/ifuha.github.io/commit/${__COMMIT__}`}
             className="underline underline-offset-4 hover:no-underline"
           >
-            Source
+            source
           </a>
         </footer>
       </div>

@@ -1,26 +1,36 @@
 @import "tailwindcss";
+@import "@fontsource/girassol/latin-400.css";
+@import "@fontsource-variable/doto/index.css";
 
 @theme {
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
-  --color-paper: #f1f1ed;
-  --color-ink: #111111;
-  --color-dim: #62625d;
-  --color-line: #b9b9b2;
-  --color-accent: #ff4a1c;
-  --text-micro: 0.625rem;
-  --text-micro--line-height: 1.5;
+  --font-display: "Girassol", serif;
+  --font-dot: "Doto Variable", ui-monospace, monospace;
+  --color-paper: #ececec;
+  --color-ink: #000000;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #101010;
-    --color-ink: #ecece7;
-    --color-dim: #96968f;
-    --color-line: #3c3c39;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
+}
+
+/* 1 --u is 1px of the 1440px wide Figma frame. */
+.frame {
+  --u: calc(100cqw / 1440);
+  --line: max(1px, calc(4 * var(--u)));
+}
+
+/* Inside the hero, Tailwind spacing utilities take Figma pixels directly. */
+.hero {
+  --spacing: var(--u);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

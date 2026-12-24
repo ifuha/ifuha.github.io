@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource-variable/doto':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/girassol':
+        specifier: ^5.3.1
+        version: 5.3.1
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -44,6 +50,12 @@ importers:
         version: 8.4.6(@types/node@26.6.12)(jiti@2.7.0)
 
 packages:
+
+  '@fontsource-variable/doto@5.3.1':
+    resolution: {integrity: sha512-fmmf2LUvvSi1iyvhQ0GLLj5JEiCcZj8A7DdSFKeLfpkYvMwaxATZP9hlQwhfgRet282l8wilLyoQO2QJf80hJw==}
+
+  '@fontsource/girassol@5.3.1':
+    resolution: {integrity: sha512-r4jsEEx4Yc34HIqoys4ebMrEMU6/1zVNvhRMiUeUCkYOIyp9BmqluXdq/Z6zTzUNi3LiuE2JUGA7gGlc5qXOTw==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -742,6 +754,10 @@ packages:
         optional: true
 
 snapshots:
+
+  '@fontsource-variable/doto@5.3.1': {}
+
+  '@fontsource/girassol@5.3.1': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
