@@ -1,3 +1,5 @@
+import { ringCode } from './codes.ts'
+
 type MarkProps = { className?: string }
 
 export function Cross({ className = '' }: MarkProps) {
@@ -103,20 +105,12 @@ export function Contour({
 
 /** Ring of ticks: the ASCII bits of a value, clockwise from the top. `tick` fixes their width in screen pixels. */
 export function RingCode({ value, className, tick }: MarkProps & { value: string; tick?: number }) {
-  const bits = [...value].flatMap((c) => [...c.charCodeAt(0).toString(2).padStart(8, '0')])
-  const path = bits
-    .map((bit, i) => {
-      const angle = (i / bits.length) * Math.PI * 2 - Math.PI / 2
-      const [x, y] = [Math.cos(angle), Math.sin(angle)]
-      const inner = bit === '1' ? 28 : 42
-      return `M${(x * inner).toFixed(2)} ${(y * inner).toFixed(2)}L${(x * 47).toFixed(2)} ${(y * 47).toFixed(2)}`
-    })
-    .join('')
+  const { path, width } = ringCode(value)
   return (
     <svg viewBox="-50 -50 100 100" aria-hidden="true" className={className} fill="none" stroke="currentColor">
       <path
         d={path}
-        strokeWidth={tick ?? Math.min(4, 130 / bits.length)}
+        strokeWidth={tick ?? width}
         vectorEffect={tick ? 'non-scaling-stroke' : undefined}
       />
       <circle r="20" strokeWidth="1.5" />

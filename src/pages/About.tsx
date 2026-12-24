@@ -1,10 +1,11 @@
 import { Barcode } from '../Barcode.tsx'
-import { Cross, Globe } from '../marks.tsx'
+import { CardStage } from '../card/CardStage.tsx'
+import { Contour, Cross, Globe, Levels, RingCode } from '../marks.tsx'
+import { reducedMotion } from '../motion.ts'
 import { PageHeading } from '../PageHeading.tsx'
+import { profile } from '../profile.ts'
 import { Printed } from '../Printed.tsx'
 import { useTitle } from '../useTitle.ts'
-
-const stack = ['.NET', 'C#', 'React', 'TypeScript']
 
 function IdCard() {
   return (
@@ -25,10 +26,10 @@ function IdCard() {
           <Globe className="mx-auto mt-4 size-16 sm:hidden" />
         </div>
         <div className="relative flex flex-col justify-center gap-4 px-4 py-6 sm:px-8">
-          <p className="font-dot text-xl leading-none font-extrabold sm:text-2xl">hi i'm</p>
+          <p className="font-dot text-xl leading-none font-extrabold sm:text-2xl">{profile.greeting}</p>
           <h2 className="font-display text-6xl leading-none sm:text-8xl">IFUHA</h2>
           <p className="font-dot text-xl leading-tight font-extrabold sm:text-2xl">
-            backend developer!!
+            {profile.role}
           </p>
           <Globe className="absolute top-4 right-4 size-20 max-sm:hidden" />
           <Cross className="right-3 bottom-3" />
@@ -43,7 +44,7 @@ function IdCard() {
           STACK
         </h3>
         <ul className="grid grid-cols-2 gap-px bg-ink sm:grid-cols-4">
-          {stack.map((name) => (
+          {profile.stack.map((name) => (
             <li key={name} className="bg-card px-4 py-3 font-display text-2xl leading-none sm:px-6">
               {name}
             </li>
@@ -54,18 +55,11 @@ function IdCard() {
       <dl className="grid grid-cols-2 border-t-2 font-mono text-xs *:px-4 *:py-3 sm:*:px-6">
         <div className="border-r">
           <dt className="text-dim">GITHUB</dt>
-          <dd className="mt-1">
-            <a
-              href="https://github.com/ifuha"
-              className="underline underline-offset-4 hover:no-underline"
-            >
-              @ifuha
-            </a>
-          </dd>
+          <dd className="mt-1">@{profile.name}</dd>
         </div>
         <div>
           <dt className="text-dim">GITHUB SINCE</dt>
-          <dd className="mt-1">2025.07</dd>
+          <dd className="mt-1">{profile.since}</dd>
         </div>
       </dl>
 
@@ -79,18 +73,64 @@ function IdCard() {
   )
 }
 
+function Backdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden opacity-25 select-none **:[vector-effect:non-scaling-stroke]"
+    >
+      <Contour
+        motion="sway"
+        value={__COMMIT__}
+        className="absolute -bottom-[20%] -left-[12%] size-[min(90vw,44rem)]"
+      />
+      <RingCode
+        value={`ifuha${__COMMIT__}`}
+        tick={2}
+        className="absolute -top-[18%] -right-[10%] size-[min(80vw,40rem)] motion-safe:animate-turn"
+      />
+      <Globe
+        spin={reducedMotion() ? undefined : 12}
+        className="absolute right-[8%] bottom-[6%] size-56 max-sm:hidden"
+      />
+      <RingCode value="ifuha" className="absolute top-[12%] left-[10%] size-32 max-sm:hidden" />
+      <Levels className="absolute top-[52%] right-[6%] h-20 w-40 max-lg:hidden" />
+      <div className="hatch absolute top-[38%] left-[4%] h-40 w-10 max-lg:hidden" />
+      <div className="hatch absolute right-0 bottom-0 h-6 w-2/5" />
+      <div className="ticks-x absolute inset-x-0 bottom-0 h-3" />
+      <Cross className="top-[8%] left-[32%]" />
+      <Cross className="top-[70%] left-[30%]" />
+      <Cross className="top-[30%] right-[30%]" />
+      <Cross className="right-[34%] bottom-[8%]" />
+      <Barcode value={__COMMIT__} className="absolute top-[82%] left-[22%] h-12 w-56 max-lg:hidden" />
+    </div>
+  )
+}
+
 export function About() {
   useTitle('about')
 
   return (
-    <section aria-labelledby="about-title" className="flex min-h-(--screen) flex-col border-b-2">
+    <section
+      aria-labelledby="about-title"
+      className="flex h-(--screen) flex-col border-b-2"
+    >
       <PageHeading id="about-title" level="h1">
         about
       </PageHeading>
-      <div className="mx-auto flex w-full max-w-3xl flex-1 items-center px-6 py-8">
-        <Printed>
+      <div className="relative isolate min-h-0 flex-1">
+        <Backdrop />
+        <CardStage
+          fallback={
+            <div className="mx-auto flex size-full max-w-3xl items-center px-6 py-8">
+              <Printed>
+                <IdCard />
+              </Printed>
+            </div>
+          }
+        >
           <IdCard />
-        </Printed>
+        </CardStage>
       </div>
     </section>
   )
