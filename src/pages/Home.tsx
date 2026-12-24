@@ -96,13 +96,14 @@ function Profile() {
         <Cell no="C1" className="row-span-2 lg:col-start-3 lg:row-span-3 lg:row-start-1">
           <div className="relative grid size-[min(52vw,34svh)] place-items-center lg:size-[min(25vw,46svh)]">
             <RingCode
+              tick={2}
               value={`ifuha${__COMMIT__}`}
               className="absolute inset-0 motion-safe:animate-turn"
             />
             <img
               src="/icon.png"
               alt="ifuhaのアイコン"
-              className="relative size-[70%] rounded-full border-3 border-ink object-cover lg:border-5"
+              className="relative size-[70%] rounded-full border-2 border-ink object-cover"
             />
           </div>
           <Cross className="top-3 right-3" />

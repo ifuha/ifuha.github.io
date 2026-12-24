@@ -101,8 +101,8 @@ export function Contour({
   )
 }
 
-/** Ring of ticks: the ASCII bits of a value, clockwise from the top. */
-export function RingCode({ value, className }: MarkProps & { value: string }) {
+/** Ring of ticks: the ASCII bits of a value, clockwise from the top. `tick` fixes their width in screen pixels. */
+export function RingCode({ value, className, tick }: MarkProps & { value: string; tick?: number }) {
   const bits = [...value].flatMap((c) => [...c.charCodeAt(0).toString(2).padStart(8, '0')])
   const path = bits
     .map((bit, i) => {
@@ -114,7 +114,11 @@ export function RingCode({ value, className }: MarkProps & { value: string }) {
     .join('')
   return (
     <svg viewBox="-50 -50 100 100" aria-hidden="true" className={className} fill="none" stroke="currentColor">
-      <path d={path} strokeWidth={Math.min(4, 130 / bits.length)} />
+      <path
+        d={path}
+        strokeWidth={tick ?? Math.min(4, 130 / bits.length)}
+        vectorEffect={tick ? 'non-scaling-stroke' : undefined}
+      />
       <circle r="20" strokeWidth="1.5" />
       <circle r="3" fill="currentColor" stroke="none" />
     </svg>
