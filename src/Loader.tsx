@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Barcode } from './Barcode.tsx'
-import { RingCode } from './marks.tsx'
+import { Contour, Cross, Globe, Levels, RingCode } from './marks.tsx'
 
-const MIN_MS = 1400
+const MIN_MS = 2000
 const MAX_MS = 5000
 const OPEN_MS = 600
 
@@ -14,6 +14,54 @@ function assets(): Promise<unknown>[] {
     document.fonts.load('800 1em "Doto Variable"'),
     icon.decode(),
   ]
+}
+
+function Background() {
+  return (
+    <div className="absolute inset-0 text-dim">
+      <Globe spin className="absolute top-[6%] left-[5%] size-28 text-ink sm:size-48" />
+      <RingCode
+        value={__COMMIT__}
+        className="absolute top-[8%] right-[8%] size-20 animate-turn-fast text-ink sm:size-32"
+      />
+      <Contour
+        draw
+        value={__COMMIT__}
+        className="absolute right-[4%] bottom-[7%] size-32 text-ink sm:size-56"
+      />
+      <Levels live className="absolute bottom-[9%] left-[6%] h-16 w-28 text-ink sm:h-24 sm:w-44" />
+
+      <div className="absolute top-[14%] left-1/2 size-24 -translate-x-1/2 max-sm:hidden">
+        {[0, 1, 2].map((i) => (
+          <span
+            key={i}
+            className="absolute inset-0 animate-pulse-out rounded-full border border-ink"
+            style={{ animationDelay: `${i * -0.53}s` }}
+          />
+        ))}
+        <Cross className="top-[calc(50%-7.5px)] left-[calc(50%-7.5px)] text-signal" />
+      </div>
+
+      <div className="absolute bottom-[12%] left-1/2 w-56 -translate-x-1/2 max-md:hidden">
+        <Barcode value={__COMMIT__} className="h-10 w-full" />
+        <span className="absolute -inset-y-2 w-px animate-sweep bg-signal" />
+      </div>
+
+      <div className="absolute inset-x-0 top-0 ticks-x h-3 animate-slide-x" />
+      <div className="absolute inset-x-0 bottom-0 ticks-x h-3 animate-slide-x [animation-direction:reverse]" />
+      <div className="absolute top-[30%] right-[3%] hatch h-24 w-6 max-sm:hidden" />
+
+      <Cross className="top-[32%] left-[24%] animate-blink" />
+      <Cross className="top-[24%] right-[28%] animate-blink [animation-delay:-0.3s]" />
+      <Cross className="bottom-[28%] left-[36%] animate-blink [animation-delay:-0.5s]" />
+      <Cross className="right-[26%] bottom-[24%] animate-blink [animation-delay:-0.2s]" />
+
+      <span className="absolute top-6 left-4">IFUHA.GITHUB.IO</span>
+      <span className="absolute top-6 right-4">REV {__REVISION__}</span>
+      <span className="absolute bottom-6 left-4">{__UPDATED__}</span>
+      <span className="absolute right-4 bottom-6">{__COMMIT__}</span>
+    </div>
+  )
 }
 
 /** Covers the page until its fonts and icon are ready, then opens from the middle. */
@@ -57,33 +105,23 @@ export function Loader({ onOpen }: { onOpen: () => void }) {
 
   return (
     <div role="status" aria-label="読み込み中" className="fixed inset-0 z-10 overflow-hidden">
-      <div className={`${half} top-0 border-b-2 ${open ? '-translate-y-full' : ''}`} />
+      <div className={`${half} top-0 ${open ? '-translate-y-full' : ''}`} />
       <div className={`${half} bottom-0 ${open ? 'translate-y-full' : ''}`} />
       <div
         aria-hidden="true"
-        className={`absolute inset-0 grid place-items-center font-mono text-micro transition-opacity duration-150 ${open ? 'opacity-0' : ''}`}
+        className={`absolute inset-0 font-mono text-micro transition-opacity duration-150 ${open ? 'opacity-0' : ''}`}
       >
-        <div className="w-64 border-2 bg-paper">
-          <div className="flex justify-between border-b-2 px-3 py-1.5">
-            <span>IFUHA.GITHUB.IO</span>
-            <span>REV {__REVISION__}</span>
-          </div>
-          <div className="flex items-center justify-between px-3 py-4">
-            <div style={{ rotate: `${progress * 180}deg` }}>
-              <RingCode value={__COMMIT__} className="size-20" />
-            </div>
-            <span className="text-5xl tracking-tighter tabular-nums">
-              {String(Math.round(progress * 100)).padStart(3, '0')}
-            </span>
-          </div>
-          <div className="border-t-2 px-3 py-3">
-            <div style={{ clipPath: `inset(0 ${100 - progress * 100}% 0 0)` }}>
-              <Barcode value={__COMMIT__} className="h-8 w-full" />
-            </div>
-          </div>
-          <div className="flex items-center gap-2 border-t-2 px-3 py-1.5">
-            <span className="size-1.5 rounded-full bg-signal" />
-            LOADING
+        <Background />
+        <div className="absolute top-1/2 left-1/2 w-[86%] -translate-1/2 sm:w-[62%]">
+          <p className="mb-3 text-center font-sans text-4xl tabular-nums sm:text-5xl">
+            <span className="bg-paper px-3">{Math.round(progress * 100)}%</span>
+          </p>
+          <div className="relative h-14 border bg-paper sm:h-20">
+            <div className="hatch absolute inset-0" />
+            <div
+              className="absolute inset-0 origin-left bg-ink"
+              style={{ transform: `scaleX(${progress})` }}
+            />
           </div>
         </div>
       </div>

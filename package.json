@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "icon": "curl -fsSL --retry 3 --create-dirs -o public/icon.png 'https://github.com/ifuha.png?size=480'",
+    "icon": "curl -fsSL --connect-timeout 10 --max-time 30 --retry 5 --create-dirs -o public/icon.png 'https://github.com/ifuha.png?size=480'",
     "predev": "test -f public/icon.png || pnpm icon",
     "dev": "vite",
     "prebuild": "pnpm icon",

@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useState } from 'react'
 import { Barcode } from './Barcode.tsx'
 import { Loader } from './Loader.tsx'
-import { Contour, Cross, Dimension, Globe, RingCode } from './marks.tsx'
+import { Contour, Cross, Dimension, Globe, Levels, RingCode } from './marks.tsx'
 import { Readout } from './Readout.tsx'
 import { works } from './works.ts'
 
@@ -21,33 +21,24 @@ const two = (n: number) => String(n).padStart(2, '0')
 
 function Section({
   id,
-  no,
   note,
   children,
 }: {
   id: string
-  no: string
   note: string
   children: ReactNode
 }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="relative border-b-2">
-      <div className="flex items-stretch border-b-2">
-        <h2 id={`${id}-title`} className="px-4 py-2 font-display text-3xl leading-none sm:px-6">
+    <section id={id} aria-labelledby={`${id}-title`} className="border-b-2">
+      <div className="flex items-center justify-between border-b-2 px-4 py-2 sm:px-6">
+        <h2 id={`${id}-title`} className="font-display text-3xl leading-none">
           {id}
         </h2>
-        <div
-          aria-hidden="true"
-          className="ml-auto flex items-center gap-3 font-mono text-micro text-dim uppercase"
-        >
-          <span>{note}</span>
-          <span className="hatch h-full w-10 border-l-2 border-ink text-ink sm:w-20" />
-          <span className="w-8 pr-4 text-right text-ink sm:w-12 sm:pr-6">{no}</span>
-        </div>
+        <span aria-hidden="true" className="font-mono text-micro text-dim">
+          {note}
+        </span>
       </div>
       {children}
-      <Cross className="-bottom-[8.5px] -left-[8.5px] max-lg:hidden" />
-      <Cross className="-right-[8.5px] -bottom-[8.5px] max-lg:hidden" />
     </section>
   )
 }
@@ -58,7 +49,7 @@ function Dome({ className = '' }: { className?: string }) {
       viewBox="0 0 200 32"
       preserveAspectRatio="none"
       aria-hidden="true"
-      className={`h-6 w-full overflow-visible sm:h-8 ${className}`}
+      className={`h-[max(1.25rem,4svh)] w-full overflow-visible ${className}`}
     >
       <path
         d="M0 32A100 32 0 0 1 200 32z"
@@ -70,38 +61,130 @@ function Dome({ className = '' }: { className?: string }) {
   )
 }
 
+function Cell({
+  no,
+  className = '',
+  children,
+}: {
+  no: string
+  className?: string
+  children: ReactNode
+}) {
+  return (
+    <div className={`relative grid min-h-0 min-w-0 place-items-center overflow-hidden ${className}`}>
+      <span
+        aria-hidden="true"
+        className="absolute top-1.5 left-2 font-mono text-micro text-dim"
+      >
+        {no}
+      </span>
+      {children}
+    </div>
+  )
+}
+
+/** Fills exactly one screen: menu, name, icon and update strip. */
 function Profile() {
   return (
-    <>
-      <div className="relative flex items-center justify-between gap-4 px-4 py-8 sm:px-6">
-        <div>
-          <Dome />
-          <h1 className="px-2 py-1 font-display text-7xl leading-none sm:text-8xl">IFUHA</h1>
-          <Dome className="rotate-180" />
-          <Dimension label="5 CHR" className="mt-3" />
+    <section
+      id="profile"
+      aria-labelledby="profile-title"
+      className="flex h-svh min-h-[560px] flex-col border-b-2"
+    >
+      <nav aria-label="メイン" className="grid shrink-0 grid-cols-4 border-b-2">
+        {nav.map(({ label, href }) => (
+          <a
+            key={label}
+            href={href}
+            className={`flex h-11 items-center justify-center border-ink font-dot text-base font-extrabold not-first:border-l-2 ${invert}`}
+          >
+            {label}
+          </a>
+        ))}
+      </nav>
+      <div aria-hidden="true" className="ticks-x h-2 shrink-0 border-b-2" />
+
+      <div className="flex shrink-0 items-stretch border-b-2">
+        <h2 id="profile-title" className="px-4 py-2 font-display text-3xl leading-none sm:px-6">
+          profile
+        </h2>
+        <div
+          aria-hidden="true"
+          className="flex flex-1 items-center justify-end gap-4 pr-4 font-mono text-micro text-dim"
+        >
+          <span className="max-lg:hidden">SHEET 01/01</span>
+          <span className="max-sm:hidden">
+            <Readout />
+          </span>
+          <span>REV {__REVISION__}</span>
         </div>
-        <div aria-hidden="true" className="relative font-mono text-micro text-dim max-md:hidden">
-          <Globe className="size-40 text-ink" />
-          <span className="absolute -top-3 -left-6">FIG.01</span>
-          <span className="absolute -right-8 -bottom-3">Ø 128</span>
-        </div>
-        <div className="relative shrink-0">
-          <img
-            src="/icon.png"
-            alt="ifuhaのアイコン"
-            className="size-24 rounded-full object-cover min-[360px]:size-32 sm:size-48"
-          />
-          <Cross className="-top-2 -left-2 max-sm:hidden" />
-          <Cross className="-right-2 -bottom-2 max-sm:hidden" />
+        <div aria-hidden="true" className="hatch w-12 border-l-2 sm:w-32" />
+      </div>
+
+      <div className="grid min-h-0 flex-1 grid-cols-[2fr_3fr] grid-rows-[1fr_1fr_1fr_1fr] lg:grid-cols-[5fr_2fr_4fr] lg:grid-rows-3">
+        <Cell no="A1" className="col-span-2 row-span-2 border-b-2 lg:col-span-1 lg:row-span-3 lg:border-r-2 lg:border-b-0">
+          <div>
+            <Dome />
+            <h1 className="px-2 py-1 font-display text-[min(26vw,16svh)] leading-none lg:text-[min(11vw,23svh)]">
+              IFUHA
+            </h1>
+            <Dome className="rotate-180" />
+            <Dimension label="5 CHR" className="mt-3" />
+          </div>
+          <Cross className="top-3 right-3" />
+          <Cross className="bottom-3 left-3" />
+          <Cross className="top-[22%] left-[8%] max-lg:hidden" />
+          <Cross className="right-[7%] bottom-[18%] text-signal max-lg:hidden" />
           <span
             aria-hidden="true"
-            className="absolute -right-1 -bottom-5 font-mono text-micro text-dim sm:right-3"
+            className="absolute top-12 left-3 font-mono text-micro tracking-[0.3em] text-dim [writing-mode:vertical-rl] max-lg:hidden"
           >
-            FIG.02
+            IFUHA.GITHUB.IO
           </span>
-        </div>
+          <div aria-hidden="true" className="hatch absolute right-0 bottom-0 h-3 w-1/3 max-lg:hidden" />
+          <Levels className="absolute top-4 right-10 h-8 w-16 max-lg:hidden" />
+          <RingCode value="ifuha" className="absolute bottom-6 left-10 size-14 max-lg:hidden" />
+        </Cell>
+
+        <Cell no="B1" className="border-r-2 border-b-2">
+          <Globe className="size-[min(26vw,13svh)] lg:size-[min(12vw,22svh)]" />
+        </Cell>
+        <Cell no="C1" className="row-span-2 lg:col-start-3 lg:row-span-3 lg:row-start-1">
+          <div className="relative grid size-[min(52vw,34svh)] place-items-center lg:size-[min(25vw,46svh)]">
+            <RingCode
+              value={`ifuha${__COMMIT__}`}
+              className="absolute inset-0 motion-safe:animate-turn"
+            />
+            <img
+              src="/icon.png"
+              alt="ifuhaのアイコン"
+              className="relative size-[70%] rounded-full object-cover"
+            />
+          </div>
+          <Cross className="top-3 right-3" />
+          <Cross className="bottom-3 left-3" />
+          <span
+            aria-hidden="true"
+            className="absolute right-3 bottom-2 font-mono text-micro text-dim"
+          >
+            FIG.01
+          </span>
+          <div aria-hidden="true" className="hatch absolute top-0 left-10 h-3 w-1/4 max-lg:hidden" />
+        </Cell>
+        <Cell no="B2" className="border-r-2 lg:border-b-2">
+          <Contour value={__COMMIT__} className="size-[min(28vw,14svh)] lg:size-[min(12vw,22svh)]" />
+        </Cell>
+        <Cell no="B3" className="border-r-2 max-lg:hidden">
+          <div className="w-3/4">
+            <Barcode value={__COMMIT__} className="h-[8svh] w-full" />
+            <p aria-hidden="true" className="mt-2 text-center font-mono text-micro tracking-[0.4em]">
+              {__COMMIT__}
+            </p>
+          </div>
+        </Cell>
       </div>
-      <div className="flex border-t-2">
+
+      <div className="flex shrink-0 border-t-2">
         <svg viewBox="0 0 96 96" aria-hidden="true" className="size-20 shrink-0 sm:size-24">
           <path d="M0 0h96v96H0z" />
           <circle cx="48" cy="48" r="46" className="fill-paper" />
@@ -116,48 +199,27 @@ function Profile() {
           </p>
           <p className="font-mono text-xs">Sometimes there's a “u” sometimes there isn't</p>
         </div>
-        <div aria-hidden="true" className="hatch w-10 border-l-2 max-sm:hidden" />
-        <div aria-hidden="true" className="grid w-24 place-items-center border-l-2 max-sm:hidden">
-          <Contour value={__COMMIT__} className="size-20" />
+        <div aria-hidden="true" className="hatch w-24 border-l-2 max-sm:hidden" />
+        <div
+          aria-hidden="true"
+          className="flex w-56 flex-col justify-center gap-0.5 border-l-2 px-4 font-mono text-micro text-dim max-lg:hidden"
+        >
+          {works.map((work, i) => (
+            <span key={work.name} className="flex justify-between">
+              <span>
+                {two(i + 1)} {work.name.toUpperCase()}
+              </span>
+              {work.created}
+            </span>
+          ))}
+        </div>
+        <div aria-hidden="true" className="flex items-center gap-2 border-l-2 px-3 max-lg:hidden">
+          {works.map((work) => (
+            <RingCode key={work.name} value={work.name} className="size-12" />
+          ))}
         </div>
       </div>
-    </>
-  )
-}
-
-/** Marks in the page margins, only where the margins are wide enough. */
-function Margins() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none font-mono text-micro text-dim select-none max-xl:hidden"
-    >
-      <div className="absolute inset-y-0 -left-8 w-3">
-        <div className="ticks-y h-full" />
-      </div>
-      <span className="absolute top-0 -left-16">0000</span>
-      <span className="absolute top-[400px] -left-16">0400</span>
-      <span className="absolute top-[800px] -left-16">0800</span>
-      <span className="absolute top-24 -left-24 tracking-[0.3em] [writing-mode:vertical-rl]">
-        IFUHA.GITHUB.IO — REV {__REVISION__}
-      </span>
-      <RingCode value="ifuha" className="absolute top-[480px] -left-32 size-16 text-ink" />
-      <div className="hatch absolute bottom-24 -left-32 h-24 w-6 text-ink" />
-
-      <Contour value={__COMMIT__} className="absolute top-14 -right-36 size-28 text-ink" />
-      <span className="absolute top-44 -right-36 w-28 text-right">TERRAIN {__COMMIT__}</span>
-      <Cross className="top-72 -right-20 text-ink" />
-      <Cross className="top-[27rem] -right-32 text-ink" />
-      <div className="absolute top-[22rem] -right-8 flex flex-col gap-1 text-ink">
-        {[3, 2, 1, 4, 1, 2].map((height, i) => (
-          <span key={i} className="w-3 bg-ink" style={{ height: height * 4 }} />
-        ))}
-      </div>
-      <span className="absolute -right-12 bottom-40 tracking-[0.3em] [writing-mode:vertical-rl]">
-        {works.map((work) => work.name).join(' / ').toUpperCase()}
-      </span>
-      <Globe className="absolute -right-36 bottom-8 size-20 text-ink" />
-    </div>
+    </section>
   )
 }
 
@@ -168,39 +230,12 @@ export default function App() {
   return (
     <>
       <Loader onOpen={finish} />
-      <div inert={loading} className="overflow-x-clip">
-        <div className="relative mx-auto max-w-4xl border-ink lg:my-14 lg:border-2">
-          <Margins />
-          <div
-            aria-hidden="true"
-            className="absolute -top-6 right-0 left-0 flex justify-between font-mono text-micro text-dim max-lg:hidden"
-          >
-            <span>REF {__COMMIT__.toUpperCase()}</span>
-            <span>SHEET 01/01</span>
-            <Readout />
-          </div>
-          <Cross className="-top-[8.5px] -left-[8.5px] text-signal max-lg:hidden" />
-          <Cross className="-top-[8.5px] -right-[8.5px] max-lg:hidden" />
+      <div inert={loading}>
+        <main>
+          <Profile />
 
-          <nav aria-label="メイン" className="grid grid-cols-4 border-b-2">
-            {nav.map(({ label, href }) => (
-              <a
-                key={label}
-                href={href}
-                className={`flex h-11 items-center justify-center border-ink font-dot text-base font-extrabold not-first:border-l-2 ${invert}`}
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div aria-hidden="true" className="ticks-x h-2 border-b-2" />
-
-          <main>
-            <Section id="profile" no="A1" note={`REV ${__REVISION__}`}>
-              <Profile />
-            </Section>
-
-            <Section id="works" no="B1" note={`QTY ${two(works.length)}`}>
+          <div className="mx-auto max-w-4xl border-ink lg:my-20 lg:border-2">
+            <Section id="works" note={`QTY ${two(works.length)}`}>
               <ol className="divide-y divide-ink">
                 {works.map((work, i) => (
                   <li key={work.name}>
@@ -222,41 +257,30 @@ export default function App() {
               </ol>
             </Section>
 
-            <Section id="stack" no="C1" note={`QTY ${two(stack.length)}`}>
+            <Section id="stack" note={`QTY ${two(stack.length)}`}>
               <ul className="grid grid-cols-2 gap-px bg-ink sm:grid-cols-4">
-                {stack.map((name, i) => (
-                  <li
-                    key={name}
-                    className="relative bg-paper px-4 pt-6 pb-4 font-display text-xl leading-none sm:px-6"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="absolute top-1.5 left-4 font-mono text-micro text-dim sm:left-6"
-                    >
-                      C1.{two(i + 1)}
-                    </span>
+                {stack.map((name) => (
+                  <li key={name} className="bg-paper px-4 py-4 font-display text-xl leading-none sm:px-6">
                     {name}
                   </li>
                 ))}
               </ul>
             </Section>
-          </main>
 
-          <footer className="flex items-end justify-between gap-6 px-4 py-5 font-mono text-xs sm:px-6">
-            <div>
-              <Barcode value={__COMMIT__} className="h-7 w-[143px]" />
-              <p className="mt-1.5 tracking-[0.3em]">{__COMMIT__}</p>
-            </div>
-            <Contour value={__COMMIT__} className="size-14 sm:hidden" />
-            <div aria-hidden="true" className="ticks-x h-3 flex-1 max-sm:hidden" />
-            <a
-              href={`https://github.com/ifuha/ifuha.github.io/commit/${__COMMIT__}`}
-              className="underline underline-offset-4 hover:no-underline"
-            >
-              source
-            </a>
-          </footer>
-        </div>
+            <footer className="flex items-end justify-between gap-6 px-4 py-5 font-mono text-xs sm:px-6">
+              <div>
+                <Barcode value={__COMMIT__} className="h-7 w-[143px]" />
+                <p className="mt-1.5 tracking-[0.3em]">{__COMMIT__}</p>
+              </div>
+              <a
+                href={`https://github.com/ifuha/ifuha.github.io/commit/${__COMMIT__}`}
+                className="underline underline-offset-4 hover:no-underline"
+              >
+                source
+              </a>
+            </footer>
+          </div>
+        </main>
       </div>
     </>
   )

@@ -12,8 +12,13 @@ export function Cross({ className = '' }: MarkProps) {
   )
 }
 
-export function Globe({ className }: MarkProps) {
-  const angles = [15, 30, 45, 60, 75].map((deg) => (deg * Math.PI) / 180)
+const MERIDIANS = 6
+/** Half a turn of a meridian seen from the side: its width goes full, edge-on, full. */
+const TURN = Array.from({ length: 13 }, (_, i) =>
+  Math.abs(48 * Math.cos((i / 12) * Math.PI)).toFixed(1),
+).join(';')
+
+export function Globe({ className, spin = false }: MarkProps & { spin?: boolean }) {
   return (
     <svg
       viewBox="-60 -60 120 120"
@@ -26,16 +31,25 @@ export function Globe({ className }: MarkProps) {
       <path d="M0-60V60M-60 0H60" strokeDasharray="2 2" />
       <g transform="rotate(-18)">
         <circle r="48" strokeWidth="1.2" />
-        <path d="M0-48V48M-48 0H48" />
-        {angles.map((a) => {
-          const x = 48 * Math.cos(a)
-          const y = 48 * Math.sin(a)
-          return (
-            <g key={a}>
-              <ellipse rx={x} ry="48" />
-              <path d={`M${-x} ${y}h${2 * x}M${-x} ${-y}h${2 * x}`} />
-            </g>
-          )
+        <path d="M-48 0H48" />
+        {Array.from({ length: MERIDIANS }, (_, i) => (
+          <ellipse key={i} rx={Math.abs(48 * Math.cos((i / MERIDIANS) * Math.PI))} ry="48">
+            {spin && (
+              <animate
+                attributeName="rx"
+                values={TURN}
+                dur="3s"
+                begin={`${(-3 * i) / MERIDIANS}s`}
+                repeatCount="indefinite"
+              />
+            )}
+          </ellipse>
+        ))}
+        {[15, 30, 45, 60, 75].map((deg) => {
+          const angle = (deg * Math.PI) / 180
+          const x = 48 * Math.cos(angle)
+          const y = 48 * Math.sin(angle)
+          return <path key={deg} d={`M${-x} ${y}h${2 * x}M${-x} ${-y}h${2 * x}`} />
         })}
       </g>
     </svg>
@@ -43,7 +57,11 @@ export function Globe({ className }: MarkProps) {
 }
 
 /** Contour map whose terrain is derived from a hexadecimal value. */
-export function Contour({ value, className }: MarkProps & { value: string }) {
+export function Contour({
+  value,
+  className,
+  draw = false,
+}: MarkProps & { value: string; draw?: boolean }) {
   const digits = [...value].map((c) => parseInt(c, 16) / 15)
   const paths = Array.from({ length: 9 }, (_, ring) => {
     const scale = (ring + 1) * 4.6
@@ -67,7 +85,16 @@ export function Contour({ value, className }: MarkProps & { value: string }) {
       stroke="currentColor"
       strokeWidth="0.8"
     >
-      <path d={paths.join('')} />
+      {paths.map((d, ring) => (
+        <path
+          key={ring}
+          d={d}
+          pathLength={draw ? 1 : undefined}
+          strokeDasharray={draw ? 1 : undefined}
+          className={draw ? 'animate-draw' : undefined}
+          style={draw ? { animationDelay: `${ring * -0.2}s` } : undefined}
+        />
+      ))}
       <path d="M0-60V60M-60 0H60" strokeWidth="0.4" />
     </svg>
   )
@@ -104,6 +131,20 @@ export function Dimension({ label, className = '' }: MarkProps & { label: string
       {label}
       <span className="flex-1 border-t" />
       <span className="h-2 border-l" />
+    </div>
+  )
+}
+
+export function Levels({ className = '', live = false }: MarkProps & { live?: boolean }) {
+  return (
+    <div aria-hidden="true" className={`flex items-end gap-1 ${className}`}>
+      {[60, 90, 35, 75, 50, 100, 25, 65, 85, 40].map((height, i) => (
+        <span
+          key={i}
+          className={`flex-1 origin-bottom bg-current ${live ? 'animate-level' : ''}`}
+          style={{ height: `${height}%`, animationDelay: `${i * -0.17}s` }}
+        />
+      ))}
     </div>
   )
 }
