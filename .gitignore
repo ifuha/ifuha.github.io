@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 docs
+.claude
 public/icon.png
 
 # Editor directories and files

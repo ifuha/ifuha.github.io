@@ -1,0 +1,109 @@
+type MarkProps = { className?: string }
+
+export function Cross({ className = '' }: MarkProps) {
+  return (
+    <svg
+      viewBox="0 0 15 15"
+      aria-hidden="true"
+      className={`pointer-events-none absolute size-[15px] ${className}`}
+    >
+      <path d="M7.5 0v15M0 7.5h15" stroke="currentColor" />
+    </svg>
+  )
+}
+
+export function Globe({ className }: MarkProps) {
+  const angles = [15, 30, 45, 60, 75].map((deg) => (deg * Math.PI) / 180)
+  return (
+    <svg
+      viewBox="-60 -60 120 120"
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="0.6"
+    >
+      <path d="M0-60V60M-60 0H60" strokeDasharray="2 2" />
+      <g transform="rotate(-18)">
+        <circle r="48" strokeWidth="1.2" />
+        <path d="M0-48V48M-48 0H48" />
+        {angles.map((a) => {
+          const x = 48 * Math.cos(a)
+          const y = 48 * Math.sin(a)
+          return (
+            <g key={a}>
+              <ellipse rx={x} ry="48" />
+              <path d={`M${-x} ${y}h${2 * x}M${-x} ${-y}h${2 * x}`} />
+            </g>
+          )
+        })}
+      </g>
+    </svg>
+  )
+}
+
+/** Contour map whose terrain is derived from a hexadecimal value. */
+export function Contour({ value, className }: MarkProps & { value: string }) {
+  const digits = [...value].map((c) => parseInt(c, 16) / 15)
+  const paths = Array.from({ length: 9 }, (_, ring) => {
+    const scale = (ring + 1) * 4.6
+    const points = Array.from({ length: 72 }, (_, i) => {
+      const angle = (i / 72) * Math.PI * 2
+      const wobble = digits.reduce(
+        (sum, d, k) => sum + (Math.sin(angle * (k + 1) + d * Math.PI * 2 + ring * 0.12) * d) / (k + 5),
+        0,
+      )
+      const r = scale * (1 + wobble * 0.7)
+      return `${(Math.cos(angle) * r).toFixed(1)} ${(Math.sin(angle) * r).toFixed(1)}`
+    })
+    return `M${points.join('L')}z`
+  })
+  return (
+    <svg
+      viewBox="-60 -60 120 120"
+      aria-hidden="true"
+      className={className}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="0.8"
+    >
+      <path d={paths.join('')} />
+      <path d="M0-60V60M-60 0H60" strokeWidth="0.4" />
+    </svg>
+  )
+}
+
+/** Ring of ticks: the ASCII bits of a value, clockwise from the top. */
+export function RingCode({ value, className }: MarkProps & { value: string }) {
+  const bits = [...value].flatMap((c) => [...c.charCodeAt(0).toString(2).padStart(8, '0')])
+  const path = bits
+    .map((bit, i) => {
+      const angle = (i / bits.length) * Math.PI * 2 - Math.PI / 2
+      const [x, y] = [Math.cos(angle), Math.sin(angle)]
+      const inner = bit === '1' ? 28 : 42
+      return `M${(x * inner).toFixed(2)} ${(y * inner).toFixed(2)}L${(x * 47).toFixed(2)} ${(y * 47).toFixed(2)}`
+    })
+    .join('')
+  return (
+    <svg viewBox="-50 -50 100 100" aria-hidden="true" className={className} fill="none" stroke="currentColor">
+      <path d={path} strokeWidth={Math.min(4, 130 / bits.length)} />
+      <circle r="20" strokeWidth="1.5" />
+      <circle r="3" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+export function Dimension({ label, className = '' }: MarkProps & { label: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`flex items-center gap-1.5 font-mono text-micro text-dim ${className}`}
+    >
+      <span className="h-2 border-l" />
+      <span className="flex-1 border-t" />
+      {label}
+      <span className="flex-1 border-t" />
+      <span className="h-2 border-l" />
+    </div>
+  )
+}
