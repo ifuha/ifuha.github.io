@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@theme {
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
+  --color-paper: #f1f1ed;
+  --color-ink: #111111;
+  --color-dim: #62625d;
+  --color-line: #b9b9b2;
+  --color-accent: #ff4a1c;
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #101010;
+    --color-ink: #ecece7;
+    --color-dim: #96968f;
+    --color-line: #3c3c39;
+  }
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
