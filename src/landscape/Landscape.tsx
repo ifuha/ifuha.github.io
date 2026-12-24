@@ -7,7 +7,7 @@ const ROW = 10.8
 const width = lines[0].length * COLUMN
 const height = lines.length * ROW
 
-/** ASCII landscape that covers its box: gray sky, grass in the photo's colors. */
+/** ASCII landscape that covers its box: drawn in the photo's colors. */
 export function Landscape({ className = '' }: { className?: string }) {
   return (
     <svg
