@@ -12,6 +12,7 @@ dist
 dist-ssr
 *.local
 docs
+public/icon.png
 
 # Editor directories and files
 .vscode/*

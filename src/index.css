@@ -18,17 +18,6 @@ body {
   color: var(--color-ink);
 }
 
-/* 1 --u is 1px of the 1440px wide Figma frame. */
-.frame {
-  --u: calc(100cqw / 1440);
-  --line: max(1px, calc(4 * var(--u)));
-}
-
-/* Inside the hero, Tailwind spacing utilities take Figma pixels directly. */
-.hero {
-  --spacing: var(--u);
-}
-
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
