@@ -3,12 +3,13 @@ export type Work = {
   description: string
   stack: string
   created: string
-  url: string
+  /** Omitted while there is no public page to link to. */
+  url?: string
 }
 
 export const works: Work[] = [
   {
-    name: 'kosame',
+    name: 'Kosame',
     description: 'DrizzleをベースにしたModel駆動のORM',
     stack: 'TypeScript / Drizzle',
     created: '2026.09',
@@ -22,17 +23,9 @@ export const works: Work[] = [
     url: 'https://github.com/ifuha/ningyoutukai',
   },
   {
-    name: 'TSUNAGU',
-    description: '日本の職人と応援する人をつなぐマップ',
-    stack: 'C# / TypeScript / Next.js',
-    created: '2026.08',
-    url: 'https://tsugite26.vercel.app',
-  },
-  {
-    name: 'MemeCells',
-    description: 'ミーム専用のSNS',
-    stack: 'C# / TypeScript / Next.js',
-    created: '2026.03',
-    url: 'https://meme-cells.vercel.app',
+    name: 'viewRepo',
+    description: 'GitHubリポジトリの技術構成を検出して見せるアプリ',
+    stack: 'PHP / Laravel / React',
+    created: '2026.09',
   },
 ]

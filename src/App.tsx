@@ -237,23 +237,29 @@ export default function App() {
           <div className="mx-auto max-w-4xl border-ink lg:my-20 lg:border-2">
             <Section id="works" note={`QTY ${two(works.length)}`}>
               <ol className="divide-y divide-ink">
-                {works.map((work, i) => (
-                  <li key={work.name}>
-                    <a
-                      href={work.url}
-                      className={`grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-4 sm:grid-cols-[1.5rem_2.5rem_1fr_1.4fr_auto] sm:gap-x-4 sm:px-6 ${invert}`}
-                    >
-                      <span className="font-dot font-extrabold max-sm:hidden">{two(i + 1)}</span>
-                      <RingCode value={work.name} className="size-8 sm:size-10" />
-                      <h3 className="font-display text-2xl leading-none">{work.name}</h3>
-                      <div className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2">
-                        <p className="text-sm">{work.description}</p>
-                        <p className="mt-0.5 font-mono text-xs">{work.stack}</p>
-                      </div>
-                      <span className="font-dot font-extrabold">{work.created}</span>
-                    </a>
-                  </li>
-                ))}
+                {works.map((work, i) => {
+                  const Row = work.url ? 'a' : 'div'
+                  return (
+                    <li key={work.name}>
+                      <Row
+                        href={work.url}
+                        className={`grid grid-cols-[2rem_1fr_auto] items-center gap-x-3 gap-y-1 px-4 py-4 sm:grid-cols-[1.5rem_2.5rem_1fr_1.4fr_auto] sm:gap-x-4 sm:px-6 ${work.url ? invert : ''}`}
+                      >
+                        <span className="font-dot font-extrabold max-sm:hidden">{two(i + 1)}</span>
+                        <RingCode value={work.name} className="size-8 sm:size-10" />
+                        <h3 className="font-display text-2xl leading-none">{work.name}</h3>
+                        <div className="max-sm:order-last max-sm:col-span-2 max-sm:col-start-2">
+                          <p className="text-sm">{work.description}</p>
+                          <p className="mt-0.5 font-mono text-xs">
+                            {work.stack}
+                            {!work.url && <span className="text-dim"> / 非公開</span>}
+                          </p>
+                        </div>
+                        <span className="font-dot font-extrabold">{work.created}</span>
+                      </Row>
+                    </li>
+                  )
+                })}
               </ol>
             </Section>
 
