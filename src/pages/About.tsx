@@ -35,6 +35,22 @@ function IdCard() {
         </div>
       </div>
 
+      <section aria-labelledby="stack-title" className="border-t-2">
+        <h3
+          id="stack-title"
+          className="border-b px-4 py-1.5 font-mono text-xs text-dim sm:px-6"
+        >
+          STACK
+        </h3>
+        <ul className="grid grid-cols-2 gap-px bg-ink sm:grid-cols-4">
+          {stack.map((name) => (
+            <li key={name} className="bg-card px-4 py-3 font-display text-2xl leading-none sm:px-6">
+              {name}
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <dl className="grid grid-cols-2 border-t-2 font-mono text-xs *:px-4 *:py-3 sm:*:px-6">
         <div className="border-r">
           <dt className="text-dim">GITHUB</dt>
@@ -67,30 +83,15 @@ export function About() {
   useTitle('about')
 
   return (
-    <div className="flex min-h-(--screen) flex-col border-b-2">
-      <section aria-labelledby="about-title" className="flex flex-1 flex-col">
-        <PageHeading id="about-title" level="h1">
-          about
-        </PageHeading>
-        <div className="mx-auto flex w-full max-w-3xl flex-1 items-center px-6 py-8">
-          <Printed>
-            <IdCard />
-          </Printed>
-        </div>
-      </section>
-
-      <section aria-label="stack" className="flex border-t-2 max-sm:flex-col">
-        <h2 className="flex items-center px-4 py-3 font-display text-3xl leading-none max-sm:border-b-2 sm:border-r-2 sm:px-6">
-          stack
-        </h2>
-        <ul className="grid flex-1 grid-cols-2 gap-px bg-ink sm:grid-cols-4">
-          {stack.map((name) => (
-            <li key={name} className="bg-paper px-4 py-5 font-display text-2xl leading-none sm:px-6">
-              {name}
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+    <section aria-labelledby="about-title" className="flex min-h-(--screen) flex-col border-b-2">
+      <PageHeading id="about-title" level="h1">
+        about
+      </PageHeading>
+      <div className="mx-auto flex w-full max-w-3xl flex-1 items-center px-6 py-8">
+        <Printed>
+          <IdCard />
+        </Printed>
+      </div>
+    </section>
   )
 }
