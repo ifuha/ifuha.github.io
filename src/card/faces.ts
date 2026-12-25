@@ -1,4 +1,5 @@
 import { code39, ringCode } from '../codes.ts'
+import { landscape } from '../landscape/art.ts'
 import { profile } from '../profile.ts'
 
 const INK = '#000000'
@@ -65,9 +66,16 @@ export function drawFront(icon: CanvasImageSource) {
   text(ctx, 'ifuha.github.io', W - 60, 158, `800 50px ${DOT}`, CARD, 'right')
 
   ctx.imageSmoothingQuality = 'high'
+  ctx.save()
+  ctx.beginPath()
+  ctx.arc(260, 440, 200, 0, Math.PI * 2)
+  ctx.clip()
   ctx.drawImage(icon, 60, 240, 400, 400)
+  ctx.restore()
   ctx.lineWidth = 6
-  ctx.strokeRect(60, 240, 400, 400)
+  ctx.beginPath()
+  ctx.arc(260, 440, 200, 0, Math.PI * 2)
+  ctx.stroke()
 
   text(ctx, 'GITHUB', 520, 280, `38px ${MONO}`, DIM)
   text(ctx, `@${profile.name}`, 520, 335, `46px ${MONO}`)
@@ -111,15 +119,39 @@ export function drawFront(icon: CanvasImageSource) {
   return ctx.canvas
 }
 
-export function drawBack() {
+/** The home page's ASCII landscape on a clear ground, close enough to the hilltop to read its glyphs. */
+function drawLandscape(color: CanvasImageSource) {
+  const ctx = face()
+  const { lines, row, fontSize, width, height } = landscape
+  const scale = 1.5 * Math.max(FACE.width / width, FACE.height / height)
+  ctx.translate(FACE.width / 2, FACE.height / 2)
+  ctx.scale(scale, scale)
+  ctx.translate(-width * 0.24, -height * 0.46)
+  ctx.font = `800 ${fontSize}px ${MONO}`
+  const stretch = width / ctx.measureText(lines[0]).width
+  ctx.save()
+  ctx.scale(stretch, 1)
+  lines.forEach((value, i) => ctx.fillText(value, 0, (i + 0.8) * row))
+  ctx.restore()
+  ctx.globalCompositeOperation = 'source-in'
+  ctx.drawImage(color, 0, 0, width, height)
+  return ctx.canvas
+}
+
+export function drawBack(landscapeColor: CanvasImageSource) {
   const ctx = face()
   const { width: W, height: H } = FACE
-  ctx.fillStyle = INK
+  ctx.fillStyle = CARD
   ctx.fillRect(0, 0, W, H)
-  ctx.strokeStyle = CARD
+  ctx.drawImage(drawLandscape(landscapeColor), 0, 0)
+  ctx.strokeStyle = INK
   ring(ctx, `${profile.name}${__COMMIT__}`, W / 2, 690, 400)
-  text(ctx, profile.name.toUpperCase(), W / 2, 1330, `200px ${DISPLAY}`, CARD, 'center')
-  text(ctx, `REV ${__REVISION__} / ${__COMMIT__}`, W / 2, 1430, `46px ${MONO}`, CARD, 'center')
+  text(ctx, profile.name.toUpperCase(), W / 2, 1330, `200px ${DISPLAY}`, INK, 'center')
+  ctx.fillStyle = CARD
+  ctx.fillRect(W / 2 - 270, 1380, 540, 72)
+  text(ctx, `REV ${__REVISION__} / ${__COMMIT__}`, W / 2, 1432, `46px ${MONO}`, INK, 'center')
+  ctx.lineWidth = 14
+  ctx.strokeRect(0, 0, W, H)
   return ctx.canvas
 }
 

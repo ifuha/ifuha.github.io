@@ -1,11 +1,6 @@
-import art from './art.txt?raw'
-import color from './color.webp'
+import { landscape } from './art.ts'
 
-const lines = art.split('\n')
-const COLUMN = 6
-const ROW = 10.8
-const width = lines[0].length * COLUMN
-const height = lines.length * ROW
+const { lines, color, row, fontSize, width, height } = landscape
 
 /** ASCII landscape that covers its box: drawn in the photo's colors. */
 export function Landscape({ className = '' }: { className?: string }) {
@@ -16,7 +11,7 @@ export function Landscape({ className = '' }: { className?: string }) {
       aria-hidden="true"
       // Its own layer, so the animations above never repaint these thousands of glyphs.
       className={`will-change-transform ${className}`}
-      fontSize="10"
+      fontSize={fontSize}
     >
       <defs>
         <pattern id="landscape-color" patternUnits="userSpaceOnUse" width={width} height={height}>
@@ -25,7 +20,7 @@ export function Landscape({ className = '' }: { className?: string }) {
       </defs>
       <g fill="url(#landscape-color)">
         {lines.map((line, i) => (
-          <text key={i} y={(i + 0.8) * ROW} textLength={width} className="whitespace-pre">
+          <text key={i} y={(i + 0.8) * row} textLength={width} className="whitespace-pre">
             {line}
           </text>
         ))}

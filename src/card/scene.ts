@@ -17,6 +17,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three'
+import { landscape } from '../landscape/art.ts'
 import type { PrintPhase } from '../PrinterSlot.tsx'
 import { drawBack, drawFront, drawStrap } from './faces.ts'
 import {
@@ -71,11 +72,11 @@ function faceGeometry(shape: Shape) {
   return geometry
 }
 
-async function loadIcon() {
-  const icon = new Image()
-  icon.src = '/icon.png'
-  await icon.decode()
-  return icon
+async function loadImage(src: string) {
+  const image = new Image()
+  image.src = src
+  await image.decode()
+  return image
 }
 
 /**
@@ -87,8 +88,9 @@ export async function mountCard(
   still: boolean,
   onPrint: (phase: PrintPhase) => void,
 ) {
-  const [icon] = await Promise.all([
-    loadIcon(),
+  const [icon, landscapeColor] = await Promise.all([
+    loadImage('/icon.png'),
+    loadImage(landscape.color),
     document.fonts.load('1em Girassol'),
     document.fonts.load('800 1em "Doto Variable"'),
   ])
@@ -110,7 +112,7 @@ export async function mountCard(
   const shape = outline()
   const plate = faceGeometry(shape)
   const frontMap = texture(drawFront(icon))
-  const backMap = texture(drawBack())
+  const backMap = texture(drawBack(landscapeColor))
   const front = new Mesh(plate, new MeshLambertMaterial({ map: frontMap }))
   front.position.z = CARD.thickness / 2 + 0.001
   const back = new Mesh(plate, new MeshLambertMaterial({ map: backMap }))

@@ -21,7 +21,7 @@ function IdCard() {
           <img
             src="/icon.png"
             alt="ifuhaのアイコン"
-            className="aspect-square w-full border-2 border-ink object-cover"
+            className="aspect-square w-full rounded-full border-2 border-ink object-cover"
           />
           <Globe className="mx-auto mt-4 size-16 sm:hidden" />
         </div>
