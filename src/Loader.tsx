@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Barcode } from './Barcode.tsx'
+import { HalftoneSphere } from './HalftoneSphere.tsx'
 import { reducedMotion } from './motion.ts'
 import { Contour, Cross, Globe, Levels, RingCode } from './marks.tsx'
 
@@ -31,6 +32,8 @@ function Background() {
         className="absolute right-[4%] bottom-[7%] size-32 text-ink sm:size-56"
       />
       <Levels live className="absolute bottom-[9%] left-[6%] h-16 w-28 text-ink sm:h-24 sm:w-44" />
+
+      <HalftoneSphere live className="absolute top-[42%] left-[4%] size-36 text-ink max-lg:hidden" />
 
       <div className="absolute top-[14%] left-1/2 size-24 -translate-x-1/2 max-sm:hidden">
         {[0, 1, 2].map((i) => (

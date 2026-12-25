@@ -1,11 +1,13 @@
 import { Barcode } from '../Barcode.tsx'
 import { CardStage } from '../card/CardStage.tsx'
+import { HalftoneSphere } from '../HalftoneSphere.tsx'
 import { Contour, Cross, Globe, Levels, RingCode } from '../marks.tsx'
 import { reducedMotion } from '../motion.ts'
 import { PageHeading } from '../PageHeading.tsx'
 import { profile } from '../profile.ts'
 import { Printed } from '../Printed.tsx'
 import { useTitle } from '../useTitle.ts'
+import { WarpGrid } from '../WarpGrid.tsx'
 
 function IdCard() {
   return (
@@ -89,11 +91,14 @@ function Backdrop() {
         tick={2}
         className="absolute -top-[18%] -right-[10%] size-[min(80vw,40rem)] motion-safe:animate-turn"
       />
-      <Globe
-        spin={reducedMotion() ? undefined : 12}
-        className="absolute right-[8%] bottom-[6%] size-56 max-sm:hidden"
+      <WarpGrid
+        live={!reducedMotion()}
+        className="absolute right-[7%] bottom-[5%] size-64 max-sm:hidden"
       />
-      <RingCode value="ifuha" className="absolute top-[12%] left-[10%] size-32 max-sm:hidden" />
+      <HalftoneSphere
+        live={!reducedMotion()}
+        className="absolute top-[7%] left-[10%] size-52 max-sm:hidden"
+      />
       <Levels className="absolute top-[52%] right-[6%] h-20 w-40 max-lg:hidden" />
       <div className="hatch absolute top-[38%] left-[4%] h-40 w-10 max-lg:hidden" />
       <div className="hatch absolute right-0 bottom-0 h-6 w-2/5" />

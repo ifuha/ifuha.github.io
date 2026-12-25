@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Barcode } from '../Barcode.tsx'
+import { DotMatrix } from '../DotMatrix.tsx'
 import { two } from '../format.ts'
 import { Landscape } from '../landscape/Landscape.tsx'
 import { Contour, Cross, Dimension, Globe, Levels, RingCode } from '../marks.tsx'
 import { reducedMotion } from '../motion.ts'
 import { PageHeading } from '../PageHeading.tsx'
+import { Waveform } from '../Waveform.tsx'
 import { works } from '../works.ts'
 
 function Dome({ className = '' }: { className?: string }) {
@@ -82,7 +84,7 @@ export function Home() {
           </span>
           <div aria-hidden="true" className="hatch absolute right-0 bottom-0 h-3 w-1/3 max-lg:hidden" />
           <Levels className="absolute top-4 right-10 h-8 w-16 max-lg:hidden" />
-          <RingCode value="ifuha" className="absolute bottom-6 left-10 size-14 max-lg:hidden" />
+          <DotMatrix value="ifuha" className="absolute bottom-6 left-10 size-16 bg-paper max-lg:hidden" />
         </Cell>
 
         <Cell no="B1" className="bg-paper border-r-2 border-b-2">
@@ -145,6 +147,9 @@ export function Home() {
             <span aria-hidden="true" className="size-1.5 rounded-full bg-signal" />
           </p>
           <p className="font-mono text-xs">Sometimes there's a “u” sometimes there isn't</p>
+        </div>
+        <div className="flex flex-1 items-center border-l-2 max-lg:hidden">
+          <Waveform live={!reducedMotion()} value={__COMMIT__} className="h-14 w-full" />
         </div>
         <div aria-hidden="true" className="hatch w-24 border-l-2 max-sm:hidden" />
         <div
