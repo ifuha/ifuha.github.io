@@ -24,20 +24,34 @@
   --animate-sweep: sweep 2.4s ease-in-out infinite alternate;
 
   --animate-sway: sway 4s ease-in-out infinite alternate;
-  --animate-print: print 2s both;
+  --animate-print: print 2.4s both;
+  --animate-print-shadow: print-shadow 2.4s both;
 
-  /* Fed out line by line, then dropped clear of the slot. */
+  /* Fed out line by line to its last edge, then let go: it shoots clear and brakes hard, askew by --tilt. */
   @keyframes print {
     from {
       transform: translateY(-101%);
-      animation-timing-function: steps(26);
+      animation-timing-function: steps(27);
     }
-    88% {
-      transform: translateY(0);
-      animation-timing-function: ease-out;
+    71% {
+      transform: translateY(0) rotate(0deg);
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
     }
     to {
-      transform: translateY(1.25rem);
+      transform: translateY(3rem) rotate(var(--tilt));
+    }
+  }
+  /* In step with print: the shadow appears from behind the sheet as it comes away. */
+  @keyframes print-shadow {
+    from,
+    71% {
+      transform: translate(0);
+      opacity: 0;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    to {
+      transform: translate(0.625rem, 0.625rem);
+      opacity: 1;
     }
   }
   @keyframes sway {
@@ -126,7 +140,7 @@ body {
 }
 
 /* The page waits under the loader: hold its entrance until the loader opens. */
-[inert] .animate-print {
+[inert] :is(.animate-print, .animate-print-shadow) {
   animation-play-state: paused;
 }
 

@@ -4,9 +4,12 @@ import { RingCode } from './marks.tsx'
 import { Printed } from './Printed.tsx'
 import type { Work } from './works.ts'
 
+/** How each card lies, in degrees. */
+const TILTS = [-1.8, 1.2, -0.9, 1.6]
+
 export function WorkCard({ work, index }: { work: Work; index: number }) {
   return (
-    <Printed index={index}>
+    <Printed index={index} tilt={TILTS[index % TILTS.length]}>
       <a
         href={work.url}
         className="group flex flex-1 flex-col border-2 paper-sheet focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"

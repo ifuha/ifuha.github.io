@@ -1,6 +1,6 @@
 /*
  * Uncoated stock. Both noise tiles are SVG background images, so they rasterise once and the card
- * can move without repainting them. The shadow reaches under 1rem: Printed clips anything further.
+ * can move without repainting them. The shadow reaches under 1rem: Printed clips at 1.5rem.
  */
 @utility paper-sheet {
   background-color: #fcfbf7;
