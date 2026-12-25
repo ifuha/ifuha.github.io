@@ -1,3 +1,4 @@
+import { InkFilter } from '../InkFilter.tsx'
 import { PageHeading } from '../PageHeading.tsx'
 import { useTitle } from '../useTitle.ts'
 import { WorkCard } from '../WorkCard.tsx'
@@ -8,6 +9,7 @@ export function Works() {
 
   return (
     <section aria-labelledby="works-title" className="min-h-(--screen) border-b-2">
+      <InkFilter />
       <PageHeading id="works-title" level="h1">
         works
       </PageHeading>
