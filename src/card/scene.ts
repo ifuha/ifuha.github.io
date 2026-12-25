@@ -1,52 +1,49 @@
 import {
   AmbientLight,
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
   CanvasTexture,
-  CatmullRomCurve3,
   DirectionalLight,
-  DoubleSide,
   ExtrudeGeometry,
   Group,
   Mesh,
-  MeshBasicMaterial,
   MeshLambertMaterial,
   Path,
   PerspectiveCamera,
-  Plane,
   Raycaster,
-  RepeatWrapping,
   Scene,
   Shape,
   ShapeGeometry,
   SRGBColorSpace,
-  TorusGeometry,
   Vector2,
   Vector3,
   WebGLRenderer,
 } from 'three'
 import type { PrintPhase } from '../PrinterSlot.tsx'
 import { drawBack, drawFront, drawStrap } from './faces.ts'
-import { CARD, HangingCard } from './physics.ts'
+import {
+  CARD,
+  configureSimulation,
+  createSimulation,
+  flip,
+  PHYSICS,
+  placeHanging,
+  stepSimulation,
+} from './physics.ts'
+import { createStrap } from './strap.ts'
 
-const THICKNESS = 0.07
-const VIEW_HEIGHT = 8.6
-const VIEW_WIDTH = 5
-const REST_Y = -0.75
+const VIEW_HEIGHT = 3.356
+const VIEW_WIDTH = 1.951
+const REST_Y = -0.293
 const FOV = 30
-const STRAP_WIDTH = 0.36
-const STRAP_SAMPLES = 40
 const PRINT_SECONDS = 2.4
 const PRINT_LINES = 32
 /** Where printing stops short, leaving the card a little way to drop. */
-const PRINT_DROP = 0.35
-const SLOT = { width: 0.95, height: 0.17, y: CARD.height / 2 - 0.25 }
+const PRINT_DROP = 0.14
+const SLOT = { width: 0.37, height: 0.07, y: CARD.height / 2 - 0.1 }
 
 function outline() {
   const { width: w, height: h } = CARD
   const shape = new Shape()
-  const r = 0.08
+  const r = 0.03
   shape.moveTo(-w / 2 + r, -h / 2)
   shape.lineTo(w / 2 - r, -h / 2)
   shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r)
@@ -71,22 +68,6 @@ function faceGeometry(shape: Shape) {
   for (let i = 0; i < position.count; i++) {
     uv.setXY(i, position.getX(i) / CARD.width + 0.5, position.getY(i) / CARD.height + 0.5)
   }
-  return geometry
-}
-
-function strapGeometry() {
-  const geometry = new BufferGeometry()
-  const vertices = (STRAP_SAMPLES + 1) * 2
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(vertices * 3), 3))
-  const uv = new Float32Array(vertices * 2)
-  const index: number[] = []
-  for (let i = 0; i <= STRAP_SAMPLES; i++) {
-    uv.set([0, 1 - i / STRAP_SAMPLES, 1, 1 - i / STRAP_SAMPLES], i * 4)
-    const k = i * 2
-    if (i < STRAP_SAMPLES) index.push(k, k + 2, k + 1, k + 1, k + 2, k + 3)
-  }
-  geometry.setAttribute('uv', new BufferAttribute(uv, 2))
-  geometry.setIndex(index)
   return geometry
 }
 
@@ -131,36 +112,25 @@ export async function mountCard(
   const frontMap = texture(drawFront(icon))
   const backMap = texture(drawBack())
   const front = new Mesh(plate, new MeshLambertMaterial({ map: frontMap }))
-  front.position.z = THICKNESS / 2 + 0.002
+  front.position.z = CARD.thickness / 2 + 0.001
   const back = new Mesh(plate, new MeshLambertMaterial({ map: backMap }))
-  back.position.z = -THICKNESS / 2 - 0.002
+  back.position.z = -CARD.thickness / 2 - 0.001
   back.rotation.y = Math.PI
   const core = new Mesh(
-    new ExtrudeGeometry(shape, { depth: THICKNESS, bevelEnabled: false }),
+    new ExtrudeGeometry(shape, { depth: CARD.thickness, bevelEnabled: false }),
     new MeshLambertMaterial({ color: 0xd8d8d2 }),
   )
-  core.position.z = -THICKNESS / 2
+  core.position.z = -CARD.thickness / 2
 
-  const metal = new MeshLambertMaterial({ color: 0x8c8c88 })
-  const loop = new Mesh(new TorusGeometry(0.2, 0.04, 12, 32), metal)
-  loop.scale.y = 1.6
-  loop.rotation.y = Math.PI / 2.6
-  loop.position.y = CARD.height / 2 + 0.04
-  const crimp = new Mesh(new BoxGeometry(STRAP_WIDTH + 0.08, 0.2, 0.1), metal)
-
-  const card = new Group()
-  card.add(front, back, core, loop)
   const strapMap = texture(drawStrap())
-  strapMap.wrapT = RepeatWrapping
-  const strap = new Mesh(
-    strapGeometry(),
-    new MeshBasicMaterial({ map: strapMap, side: DoubleSide }),
-  )
-  strap.frustumCulled = false
-  scene.add(card, crimp, strap)
+  const strap = createStrap(renderer, strapMap)
+  const card = new Group()
+  card.add(front, back, core, strap.ring)
+  scene.add(card, strap.clamp, strap.band)
 
-  const body = new HangingCard()
-  const curve = new CatmullRomCurve3(body.strap.map((p) => p.at))
+  const sim = createSimulation()
+  const physics = { ...PHYSICS, breeze: still ? 0 : PHYSICS.breeze }
+  let time = 0
   let printed = still ? PRINT_SECONDS : 0
   let phase: PrintPhase = 'waiting'
   let feed = 0
@@ -175,9 +145,9 @@ export async function mountCard(
     const view = Math.max(VIEW_HEIGHT, VIEW_WIDTH / camera.aspect)
     camera.position.z = view / 2 / Math.tan((FOV * Math.PI) / 360)
     camera.updateProjectionMatrix()
-    body.hang(view / 2 + 0.3, REST_Y)
+    configureSimulation(sim, view / 2 + 0.117, REST_Y)
     feed = view / 2 - (REST_Y - CARD.height / 2)
-    if (phase !== 'done') body.place(feed)
+    if (phase !== 'done') placeHanging(sim, feed)
     dirty = true
   }
   const watcher = new ResizeObserver(resize)
@@ -185,22 +155,9 @@ export async function mountCard(
   resize()
 
   const draw = () => {
-    card.position.copy(body.center)
-    card.quaternion.copy(body.rotation)
-    const position = strap.geometry.attributes.position
-    const at = new Vector3()
-    const side = new Vector3()
-    const viewer = new Vector3(0, 0, 1)
-    for (let i = 0; i <= STRAP_SAMPLES; i++) {
-      const t = i / STRAP_SAMPLES
-      curve.getPoint(t, at)
-      curve.getTangent(t, side).cross(viewer).normalize().multiplyScalar(-STRAP_WIDTH / 2)
-      position.setXYZ(i * 2, at.x - side.x, at.y - side.y, at.z)
-      position.setXYZ(i * 2 + 1, at.x + side.x, at.y + side.y, at.z)
-    }
-    position.needsUpdate = true
-    curve.getPoint(1, crimp.position)
-    crimp.rotation.z = Math.atan2(side.y, side.x)
+    card.position.copy(sim.body.position)
+    card.quaternion.copy(sim.body.quaternion)
+    strap.update(sim, camera)
     renderer.render(scene, camera)
   }
 
@@ -214,28 +171,34 @@ export async function mountCard(
     if (phase === 'waiting') enter('printing')
     printed += seconds
     const done = Math.floor(Math.min(1, printed / PRINT_SECONDS) * PRINT_LINES) / PRINT_LINES
-    body.place(still ? 0 : PRINT_DROP + (feed - PRINT_DROP) * (1 - done))
+    placeHanging(sim, still ? 0 : PRINT_DROP + (feed - PRINT_DROP) * (1 - done))
     if (done === 1) {
-      if (!still) body.nudge()
+      if (!still) sim.body.angular.set(0, 1.5, 0.4)
       enter('done')
     }
     return true
   }
 
+  /** Moves the hanging card on, and tells whether that can be seen. */
+  const swing = (seconds: number) => {
+    time += seconds
+    stepSimulation(sim, seconds, physics, time)
+    return physics.breeze > 0 || sim.grab !== null || sim.calm < 1.2
+  }
+
   let last = performance.now()
   renderer.setAnimationLoop((now) => {
-    const seconds = Math.min((now - last) / 1000, 1 / 20)
+    const seconds = Math.min((now - last) / 1000, 1 / 30)
     last = now
     // The page waits under the loader: drop in once it opens.
     if (canvas.closest('[inert]')) return
-    const moving = phase === 'done' ? body.advance(seconds) : print(seconds)
+    const moving = phase === 'done' ? swing(seconds) : print(seconds)
     if (moving || dirty) draw()
     dirty = false
   })
 
   const ray = new Raycaster()
   const pointer = new Vector2()
-  const plane = new Plane(new Vector3(0, 0, 1))
   const aim = (x: number, y: number) => {
     const box = canvas.getBoundingClientRect()
     pointer.set(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2)
@@ -248,20 +211,21 @@ export async function mountCard(
 
   const listening = new AbortController()
   const { signal } = listening
-  let down = { x: 0, y: 0, time: 0 }
+  let down = { x: 0, y: 0, time: 0, point: new Vector3() }
 
   canvas.addEventListener(
     'pointerdown',
     (event) => {
-      const found = event.button === 0 && phase === 'done' && !body.grab && hit(event.clientX, event.clientY)
+      const found = event.button === 0 && phase === 'done' && !sim.grab && hit(event.clientX, event.clientY)
       if (!found) return
       canvas.setPointerCapture(event.pointerId)
-      down = { x: event.clientX, y: event.clientY, time: event.timeStamp }
-      const local = card.worldToLocal(found.point.clone())
-      plane.constant = -found.point.z
-      body.grab = {
-        u: local.x / CARD.width + 0.5,
-        v: local.y / CARD.height + 0.5,
+      down = { x: event.clientX, y: event.clientY, time: event.timeStamp, point: found.point }
+      const { position, quaternion } = sim.body
+      sim.grab = {
+        local: found.point.clone().sub(position).applyQuaternion(quaternion.clone().invert()),
+        rotation: quaternion.clone(),
+        reach: found.distance,
+        from: found.point.clone(),
         target: found.point.clone(),
       }
       canvas.style.cursor = 'grabbing'
@@ -271,9 +235,9 @@ export async function mountCard(
   canvas.addEventListener(
     'pointermove',
     (event) => {
-      if (body.grab) {
+      if (sim.grab) {
         aim(event.clientX, event.clientY)
-        ray.ray.intersectPlane(plane, body.grab.target)
+        ray.ray.at(sim.grab.reach, sim.grab.target)
       } else {
         canvas.style.cursor = phase === 'done' && hit(event.clientX, event.clientY) ? 'grab' : ''
       }
@@ -283,11 +247,10 @@ export async function mountCard(
   canvas.addEventListener(
     'pointerup',
     (event) => {
-      if (!body.grab) return
+      if (!sim.grab) return
       const moved = Math.hypot(event.clientX - down.x, event.clientY - down.y)
       if (moved < 6 && event.timeStamp - down.time < 300) {
-        body.side = 1 - body.side
-        dirty = true
+        flip(sim, down.point, camera.position)
       }
     },
     { signal },
@@ -295,7 +258,8 @@ export async function mountCard(
   canvas.addEventListener(
     'lostpointercapture',
     () => {
-      body.grab = null
+      sim.grab = null
+      sim.calm = 0
       canvas.style.cursor = ''
     },
     { signal },
@@ -315,10 +279,11 @@ export async function mountCard(
     watcher.disconnect()
     renderer.setAnimationLoop(null)
     for (const map of [frontMap, backMap, strapMap]) map.dispose()
-    for (const mesh of [front, back, core, loop, crimp, strap]) {
+    for (const mesh of [front, back, core]) {
       mesh.geometry.dispose()
       mesh.material.dispose()
     }
+    strap.dispose()
     renderer.dispose()
   }
 }

@@ -1,234 +1,342 @@
-import { Quaternion, Matrix4, Vector3 } from 'three'
+// Ported from the React Bits Lanyard: https://reactbits.dev
+// Copyright (c) 2026 David Haz, see LICENSE-react-bits.md
+import { Quaternion, Vector3 } from 'three'
 
-export const CARD = { width: 4.1, height: 5.9 }
-/** From the end of the strap down to the top edge of the card. */
-export const HOOK = 0.3
+/** The card, in the units the lanyard's forces are tuned for. */
+export const CARD = { width: 1.6, height: 2.302, thickness: 0.032 }
+export const RING = { radius: 0.095, tube: 0.0135, y: CARD.height / 2 - 0.015 }
+export const JOINTS = 4
 
-const SEGMENTS = 10
-const STEP = 1 / 120
-const ITERATIONS = 30
-const GRAVITY = 32
-const DRAG = 0.9875
-/** Extra drag on turning, so tilting never feeds the swing. */
-const TURN_DRAG = 0.985
-const MAX_STRETCH = 3
+const HANG_Y = RING.y + RING.radius
+const NODE_WEIGHT = 1 / 0.05
+const MAX_STEP = 1 / 960
+const ITERATIONS = 2
+const FLIP_SPIN = 9
 
-type Point = { at: Vector3; was: Vector3; weight: number }
-type Grab = { u: number; v: number; target: Vector3 }
+interface Body {
+  position: Vector3
+  previous: Vector3
+  velocity: Vector3
+  quaternion: Quaternion
+  previousQuaternion: Quaternion
+  angular: Vector3
+  mass: number
+  inverseInertia: Vector3
+  hang: Vector3
+}
 
-const point = (weight: number): Point => ({ at: new Vector3(), was: new Vector3(), weight })
-const clamp = (n: number, low: number, high: number) => Math.min(high, Math.max(low, n))
+interface Grab {
+  local: Vector3
+  rotation: Quaternion
+  reach: number
+  from: Vector3
+  target: Vector3
+}
 
-/**
- * A card hanging from a strap, as points moved by Verlet integration.
- * The strap is a chain; the card is its four corners, held rigid.
- */
-export class HangingCard {
-  readonly strap = Array.from({ length: SEGMENTS + 1 }, (_, i) => point(i === 0 ? 0 : 1))
-  readonly center = new Vector3()
-  readonly rotation = new Quaternion()
-  grab: Grab | null = null
-  /** 0 shows the front, 1 the back. */
-  side = 0
+export interface Simulation {
+  nodes: Vector3[]
+  previous: Vector3[]
+  velocities: Vector3[]
+  lengths: Float64Array
+  impulses: Float64Array
+  rest: number
+  anchor: Vector3
+  body: Body
+  grab: Grab | null
+  turn: number
+  twist: number
+  twistRaw: number
+  calm: number
+}
 
-  // top left, top right, bottom right, bottom left
-  private corners = Array.from({ length: 4 }, () => point(0.25))
-  private links: [Point, Point, number][]
-  private length = 1
-  private stretch = 1
-  private spare = 0
-  private x = new Vector3()
-  private y = new Vector3()
-  private z = new Vector3()
+interface Physics {
+  gravity: number
+  hold: number
+  stiffness: number
+  spring: number
+  bandDamping: number
+  linearDrag: number
+  angularDrag: number
+  air: number
+  broadside: number
+  spinAir: number
+  nodeDrag: number
+  nodeAir: number
+  twist: number
+  twistDamping: number
+  grip: number
+  gripDamping: number
+  breeze: number
+}
 
-  constructor() {
-    const [tl, tr, br, bl] = this.corners
-    const diagonal = Math.hypot(CARD.width, CARD.height)
-    this.links = [
-      [tl, tr, CARD.width],
-      [bl, br, CARD.width],
-      [tl, bl, CARD.height],
-      [tr, br, CARD.height],
-      [tl, br, diagonal],
-      [tr, bl, diagonal],
-    ]
+const WEIGHT = 40
+export const PHYSICS: Physics = {
+  gravity: WEIGHT,
+  hold: WEIGHT * 3.85,
+  stiffness: WEIGHT * 10 * JOINTS,
+  spring: WEIGHT * 0.25 * JOINTS,
+  bandDamping: WEIGHT * 0.19 * JOINTS,
+  linearDrag: 1,
+  angularDrag: 1.73,
+  air: 0.15,
+  broadside: 0.5,
+  spinAir: 0.03,
+  nodeDrag: 2,
+  nodeAir: 0.2,
+  twist: 30,
+  twistDamping: 3,
+  grip: 40,
+  gripDamping: 6,
+  breeze: 0.5,
+}
+
+export const createSimulation = (): Simulation => {
+  const vectors = () => Array.from({ length: JOINTS + 1 }, () => new Vector3())
+  return {
+    nodes: vectors(),
+    previous: vectors(),
+    velocities: vectors(),
+    lengths: new Float64Array(JOINTS),
+    impulses: new Float64Array(JOINTS),
+    rest: 1,
+    anchor: new Vector3(),
+    body: {
+      position: new Vector3(),
+      previous: new Vector3(),
+      velocity: new Vector3(),
+      quaternion: new Quaternion(),
+      previousQuaternion: new Quaternion(),
+      angular: new Vector3(),
+      mass: 1,
+      inverseInertia: new Vector3(1, 1, 1),
+      hang: new Vector3()
+    },
+    grab: null,
+    turn: 0,
+    twist: 0,
+    twistRaw: 0,
+    calm: 0
   }
+}
 
-  /** Moves the anchor. The card then rests with its center at `restY`. */
-  hang(anchorY: number, restY: number) {
-    this.strap[0].at.set(0, anchorY, 0)
-    this.length = anchorY - (restY + CARD.height / 2 + HOOK)
+const scratch = {
+  a: new Vector3(),
+  b: new Vector3(),
+  c: new Vector3(),
+  d: new Vector3(),
+  e: new Vector3(),
+  f: new Vector3(),
+  g: new Vector3(),
+  pin: new Vector3(),
+  q: new Quaternion(),
+  r: new Quaternion()
+}
+
+const applyInverseInertia = (body: Body, vector: Vector3, out: Vector3) => {
+  scratch.r.copy(body.quaternion).invert()
+  out.copy(vector).applyQuaternion(scratch.r)
+  out.set(out.x * body.inverseInertia.x, out.y * body.inverseInertia.y, out.z * body.inverseInertia.z)
+  return out.applyQuaternion(body.quaternion)
+}
+
+const rotateBody = (q: Quaternion, w: Vector3) => {
+  const { x: qx, y: qy, z: qz, w: qw } = q
+  q.x += 0.5 * (w.x * qw + w.y * qz - w.z * qy)
+  q.y += 0.5 * (w.y * qw + w.z * qx - w.x * qz)
+  q.z += 0.5 * (w.z * qw + w.x * qy - w.y * qx)
+  q.w += 0.5 * (-w.x * qx - w.y * qy - w.z * qz)
+  q.normalize()
+}
+
+const bodyWeight = (body: Body, r: Vector3, normal: Vector3) => {
+  const rn = scratch.c.crossVectors(r, normal)
+  return 1 / body.mass + rn.dot(applyInverseInertia(body, rn, scratch.d))
+}
+
+const pushBody = (body: Body, r: Vector3, impulse: Vector3) => {
+  body.position.addScaledVector(impulse, 1 / body.mass)
+  rotateBody(body.quaternion, applyInverseInertia(body, scratch.e.crossVectors(r, impulse), scratch.f))
+}
+
+const solveSegment = (sim: Simulation, i: number, h: number, physics: Physics) => {
+  const { nodes, body } = sim
+  const a = nodes[i]
+  const wa = i === 0 ? 0 : NODE_WEIGHT
+  const last = i === JOINTS - 1
+  const r = scratch.g
+  let b = nodes[i + 1]
+  if (last) {
+    r.copy(body.hang).applyQuaternion(body.quaternion)
+    b = scratch.b.copy(body.position).add(r)
   }
+  const delta = scratch.a.subVectors(b, a)
+  const length = delta.length()
+  const stretch = length - sim.rest
+  if (stretch <= 0 || length < 1e-9) return
+  const normal = delta.divideScalar(length)
+  const wb = last ? bodyWeight(body, r, normal) : NODE_WEIGHT
+  const rate = (length - sim.lengths[i]) / h
+  const tension =
+    physics.hold * Math.tanh((physics.stiffness * stretch) / physics.hold) +
+    physics.spring * stretch +
+    physics.bandDamping * Math.max(0, rate)
+  const room = tension * h * h - sim.impulses[i]
+  if (room <= 0) return
+  const lambda = Math.min(stretch / (wa + wb), room)
+  sim.impulses[i] += lambda
+  if (wa) a.addScaledVector(normal, lambda * wa)
+  if (last) pushBody(body, r, normal.multiplyScalar(-lambda))
+  else b.addScaledVector(normal, -lambda * wb)
+}
 
-  /** Puts the card and its strap at rest, `lift` above where they hang. */
-  place(lift = 0) {
-    const top = this.strap[0].at.y
-    this.strap.forEach((p, i) => {
-      p.at.set(0, top - (i / SEGMENTS) * this.length + (i ? lift : 0), 0)
-      p.was.copy(p.at)
-    })
-    const edge = top - this.length - HOOK + lift
-    this.corners.forEach((p, i) => {
-      const right = i === 1 || i === 2
-      p.at.set((right ? 0.5 : -0.5) * CARD.width, edge - (i > 1 ? CARD.height : 0), 0)
-      p.was.copy(p.at)
-    })
-    this.pose()
-  }
+const solvePin = (body: Body, grab: Grab, target: Vector3) => {
+  const r = scratch.g.copy(grab.local).applyQuaternion(body.quaternion)
+  const delta = scratch.a.copy(target).sub(body.position).sub(r)
+  const distance = delta.length()
+  if (distance < 1e-9) return
+  const normal = delta.divideScalar(distance)
+  const lambda = distance / bodyWeight(body, r, normal)
+  pushBody(body, r, normal.multiplyScalar(lambda))
+}
 
-  /** Gives the card a small shove, so that it swings when let go. */
-  nudge() {
-    for (const p of this.corners) {
-      p.was.x += 0.012
-      p.was.z += Math.sign(p.at.x) * 0.02
+/** Moves the anchor. The card then rests with its center at `restY`. */
+export const configureSimulation = (sim: Simulation, anchorY: number, restY: number) => {
+  sim.anchor.set(0, anchorY, 0)
+  sim.nodes[0].copy(sim.anchor)
+  sim.previous[0].copy(sim.anchor)
+  sim.rest = (anchorY - restY - HANG_Y) / JOINTS
+  const { width, height, thickness: t } = CARD
+  sim.body.inverseInertia.set(
+    12 / (height * height + t * t),
+    12 / (width * width + t * t),
+    12 / (width * width + height * height),
+  )
+  sim.body.hang.set(0, HANG_Y, 0)
+}
+
+/** Puts the card and its strap at rest, `lift` above where they hang. */
+export const placeHanging = (sim: Simulation, lift = 0) => {
+  const { nodes, previous, velocities, body, anchor } = sim
+  nodes.forEach((node, i) => {
+    node.copy(anchor)
+    if (i > 0) node.y += lift - i * sim.rest
+    previous[i].copy(node)
+    velocities[i].set(0, 0, 0)
+  })
+  body.quaternion.identity()
+  body.position.copy(nodes[JOINTS]).sub(body.hang)
+  body.previous.copy(body.position)
+  body.previousQuaternion.copy(body.quaternion)
+  body.velocity.set(0, 0, 0)
+  body.angular.set(0, 0, 0)
+  sim.lengths.fill(sim.rest)
+  sim.turn = 0
+  sim.twist = 0
+  sim.twistRaw = 0
+  sim.calm = 0
+}
+
+export const stepSimulation = (sim: Simulation, dt: number, physics: Physics, time: number) => {
+  const steps = Math.max(1, Math.ceil(dt / MAX_STEP - 1e-6))
+  const h = dt / steps
+  const { nodes, previous, velocities, body } = sim
+  const windX = physics.breeze * (Math.sin(time * 0.53) * 0.7 + Math.sin(time * 1.31 + 1.7) * 0.3) * 3
+  const windZ = physics.breeze * Math.sin(time * 0.37 + 0.6) * 2
+  const grab = sim.grab
+  const pin = scratch.pin
+  const nodeDrag = Math.exp(-physics.nodeDrag * h)
+  const linearDrag = Math.exp(-physics.linearDrag * h)
+  const angularDrag = Math.exp(-physics.angularDrag * h)
+
+  for (let s = 0; s < steps; s++) {
+    for (let i = 1; i < JOINTS; i++) {
+      const v = velocities[i]
+      v.y -= physics.gravity * h
+      v.x += windX * h
+      v.z += windZ * h
+      previous[i].copy(nodes[i])
+      nodes[i].addScaledVector(v, h)
     }
-  }
 
-  /** Advances the simulation and tells whether anything still moves visibly. */
-  advance(seconds: number) {
-    this.spare = Math.min(this.spare + seconds, 1 / 20)
-    while (this.spare >= STEP) {
-      this.spare -= STEP
-      this.step()
+    body.previous.copy(body.position)
+    body.previousQuaternion.copy(body.quaternion)
+    const q = body.quaternion
+    if (grab) {
+      const turn = scratch.q.copy(grab.rotation).multiply(scratch.r.copy(q).invert())
+      if (turn.w < 0) turn.set(-turn.x, -turn.y, -turn.z, -turn.w)
+      const torque = scratch.a.set(turn.x, turn.y, turn.z).multiplyScalar(2 * physics.grip)
+      torque.addScaledVector(body.angular, -physics.gripDamping)
+      body.angular.addScaledVector(applyInverseInertia(body, torque, scratch.b), h)
     }
-    this.pose()
-    const speed = Math.max(
-      ...[...this.corners, ...this.strap].map((p) => p.at.distanceToSquared(p.was)),
-    )
-    return this.grab !== null || speed > 1e-8 || this.stretch > 1.001
-  }
-
-  private step() {
-    const points = [...this.strap, ...this.corners]
-    const delta = new Vector3()
-    for (const p of points) {
-      if (p.weight === 0) continue
-      delta.subVectors(p.at, p.was).multiplyScalar(DRAG).clampLength(0, 0.6)
-      p.was.copy(p.at)
-      p.at.add(delta)
-      p.at.y -= GRAVITY * STEP * STEP
+    const up = scratch.a.set(0, 1, 0).applyQuaternion(q)
+    const front = scratch.b.set(-up.x * up.z, -up.y * up.z, 1 - up.z * up.z)
+    if (front.lengthSq() > 1e-3) {
+      const facing = scratch.d.set(0, 0, 1).applyQuaternion(q)
+      const raw = Math.atan2(scratch.e.crossVectors(front, facing).dot(up), front.dot(facing))
+      let turned = raw - sim.twistRaw
+      if (turned > Math.PI) turned -= Math.PI * 2
+      else if (turned < -Math.PI) turned += Math.PI * 2
+      sim.twist += turned
+      sim.twistRaw = raw
     }
-    this.calm()
-    this.turn()
-
-    // The strap gives while the card is pulled and snaps back on release.
-    let wanted = 1
-    if (this.grab) {
-      const [tl, tr] = this.corners
-      const offset = delta
-        .addVectors(tl.at, tr.at)
-        .multiplyScalar(0.5)
-        .sub(this.held(this.grab, new Vector3()))
-      const reach = offset.add(this.grab.target).distanceTo(this.strap[0].at) - HOOK
-      wanted = clamp(reach / this.length, 1, MAX_STRETCH)
+    if (!grab) {
+      const spin = body.angular.dot(up)
+      body.angular.addScaledVector(up, (physics.twist * (sim.turn - sim.twist) - physics.twistDamping * spin) * h)
     }
-    this.stretch += (wanted - this.stretch) * (this.grab ? 0.3 : 0.05)
+    body.velocity.y -= physics.gravity * h
+    body.velocity.x += windX * 0.35 * h
+    body.velocity.z += windZ * 0.35 * h
+    body.position.addScaledVector(body.velocity, h)
+    rotateBody(body.quaternion, scratch.f.copy(body.angular).multiplyScalar(h))
 
-    const segment = (this.length * this.stretch) / SEGMENTS
-    for (let i = 0; i < ITERATIONS; i++) {
-      if (this.grab) this.pull(this.grab)
-      for (let k = 0; k < SEGMENTS; k++) this.link(this.strap[k], this.strap[k + 1], segment)
-      this.hook()
-      for (const [a, b, length] of this.links) this.link(a, b, length)
-      this.flatten()
+    sim.impulses.fill(0)
+    if (grab) pin.lerpVectors(grab.from, grab.target, (s + 1) / steps)
+    for (let iteration = 0; iteration < ITERATIONS; iteration++) {
+      for (let i = 0; i < JOINTS; i++) solveSegment(sim, i, h, physics)
+      if (grab) solvePin(body, grab, pin)
     }
-  }
 
-  /** Slows the corners relative to the card's own center. */
-  private calm() {
-    const drift = new Vector3()
-    for (const p of this.corners) drift.add(p.at).sub(p.was)
-    drift.multiplyScalar(0.25)
-    const own = new Vector3()
-    for (const p of this.corners) {
-      own.subVectors(p.at, p.was).sub(drift)
-      p.was.addScaledVector(own, 1 - TURN_DRAG)
+    for (let i = 1; i < JOINTS; i++) {
+      const v = velocities[i].subVectors(nodes[i], previous[i]).divideScalar(h).multiplyScalar(nodeDrag)
+      v.multiplyScalar(1 / (1 + physics.nodeAir * v.length() * h))
     }
+    body.velocity.subVectors(body.position, body.previous).divideScalar(h)
+    const dq = scratch.q.copy(body.previousQuaternion).invert().premultiply(body.quaternion)
+    body.angular.set(dq.x, dq.y, dq.z).multiplyScalar((2 / h) * (dq.w < 0 ? -1 : 1))
+
+    const normal = scratch.a.set(0, 0, 1).applyQuaternion(body.quaternion)
+    const across = body.velocity.dot(normal)
+    const along = scratch.b.copy(body.velocity).addScaledVector(normal, -across)
+    along.multiplyScalar(1 / (1 + physics.air * along.length() * h))
+    body.velocity
+      .copy(along)
+      .addScaledVector(normal, across / (1 + physics.broadside * Math.abs(across) * h))
+      .multiplyScalar(linearDrag)
+    body.angular.multiplyScalar(angularDrag / (1 + physics.spinAir * body.angular.length() * h))
+    if (body.velocity.lengthSq() > 3600) body.velocity.setLength(60)
+    if (body.angular.lengthSq() > 1600) body.angular.setLength(40)
+
+    nodes[JOINTS].copy(body.hang).applyQuaternion(body.quaternion).add(body.position)
+    for (let i = 0; i < JOINTS; i++) sim.lengths[i] = nodes[i].distanceTo(nodes[i + 1])
   }
 
-  /** Swinging tilts the card in depth; a soft spring turns the wanted side back to the viewer. */
-  private turn() {
-    this.pose()
-    const swing = new Vector3()
-    for (const p of this.corners) swing.add(p.at).sub(p.was)
-    swing.multiplyScalar(0.25)
+  if (grab) grab.from.copy(grab.target)
 
-    const facing = this.side * Math.PI
-    let yaw = Math.atan2(-this.x.z, this.x.x) - facing
-    yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw))
-    const pitch = Math.asin(clamp(this.y.z, -1, 1))
-    const spinY = -yaw * 0.0016 + clamp(swing.x, -0.08, 0.08) * 0.012
-    const spinX = -pitch * 0.0025 - clamp(swing.y, -0.08, 0.08) * 0.008
+  let energy = body.velocity.lengthSq() + body.angular.lengthSq() * 0.3
+  for (let i = 1; i < JOINTS; i++) energy += velocities[i].lengthSq() * 0.05
+  sim.calm = energy < 2e-4 ? sim.calm + dt : 0
+}
 
-    const arm = new Vector3()
-    const up = new Vector3(0, 1, 0)
-    // The card's horizontal as the viewer sees it, whichever side is shown.
-    const across = new Vector3().crossVectors(this.y, new Vector3(0, 0, 1))
-    const push = new Vector3()
-    for (const p of this.corners) {
-      arm.subVectors(p.at, this.center)
-      p.at.addScaledVector(push.crossVectors(up, arm), spinY)
-      p.at.addScaledVector(push.crossVectors(across, arm), spinX)
-    }
+/** Turns the other side to the viewer, away from where the card was pressed. */
+export const flip = (sim: Simulation, point: Vector3, eye: Vector3) => {
+  const { body } = sim
+  const up = scratch.a.set(0, 1, 0).applyQuaternion(body.quaternion)
+  let direction = sim.turn > 0 ? -1 : 1
+  if (sim.turn === 0) {
+    const away = scratch.c.subVectors(point, eye).normalize()
+    direction = scratch.b.subVectors(point, body.position).cross(away).dot(up) < 0 ? -1 : 1
   }
-
-  private link(a: Point, b: Point, length: number) {
-    const total = a.weight + b.weight
-    const gap = new Vector3().subVectors(b.at, a.at)
-    const distance = gap.length() || 1e-6
-    gap.multiplyScalar((distance - length) / distance / total)
-    a.at.addScaledVector(gap, a.weight)
-    b.at.addScaledVector(gap, -b.weight)
-  }
-
-  /** Ties the end of the strap to the middle of the card's top edge. */
-  private hook() {
-    const end = this.strap[SEGMENTS]
-    const [tl, tr] = this.corners
-    const gap = new Vector3().addVectors(tl.at, tr.at).multiplyScalar(0.5).sub(end.at)
-    const distance = gap.length() || 1e-6
-    gap.multiplyScalar((distance - HOOK) / distance / (end.weight + tl.weight / 2))
-    end.at.addScaledVector(gap, end.weight)
-    tl.at.addScaledVector(gap, -tl.weight / 2)
-    tr.at.addScaledVector(gap, -tr.weight / 2)
-  }
-
-  /** Keeps the four corners a parallelogram, and so in one plane. */
-  private flatten() {
-    const [tl, tr, br, bl] = this.corners
-    const error = new Vector3().add(tl.at).add(br.at).sub(tr.at).sub(bl.at).multiplyScalar(0.25)
-    tl.at.sub(error)
-    br.at.sub(error)
-    tr.at.add(error)
-    bl.at.add(error)
-  }
-
-  private shares({ u, v }: Grab) {
-    return [(1 - u) * v, u * v, u * (1 - v), (1 - u) * (1 - v)]
-  }
-
-  private held(grab: Grab, out: Vector3) {
-    const shares = this.shares(grab)
-    out.set(0, 0, 0)
-    this.corners.forEach((p, i) => out.addScaledVector(p.at, shares[i]))
-    return out
-  }
-
-  private pull(grab: Grab) {
-    const shares = this.shares(grab)
-    const total = shares.reduce((sum, s) => sum + s * s, 0)
-    const gap = new Vector3().subVectors(grab.target, this.held(grab, new Vector3()))
-    this.corners.forEach((p, i) => p.at.addScaledVector(gap, (shares[i] / total) * 0.35))
-  }
-
-  /** Reads the card's center and rotation off its corners. */
-  private pose() {
-    const [tl, tr, br, bl] = this.corners.map((p) => p.at)
-    this.center.set(0, 0, 0).add(tl).add(tr).add(br).add(bl).multiplyScalar(0.25)
-    this.x.copy(tr).add(br).sub(tl).sub(bl).normalize()
-    this.y.copy(tl).add(tr).sub(bl).sub(br)
-    this.y.addScaledVector(this.x, -this.y.dot(this.x)).normalize()
-    this.z.crossVectors(this.x, this.y)
-    this.rotation.setFromRotationMatrix(new Matrix4().makeBasis(this.x, this.y, this.z))
-  }
+  sim.turn = sim.turn === 0 ? Math.PI * direction : 0
+  body.angular.addScaledVector(up, FLIP_SPIN * direction)
+  sim.calm = 0
 }

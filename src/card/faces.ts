@@ -123,16 +123,17 @@ export function drawBack() {
   return ctx.canvas
 }
 
+/** One repeat of the strap's print, three widths long. */
 export function drawStrap() {
   const canvas = document.createElement('canvas')
-  canvas.width = 128
-  canvas.height = 1024
+  canvas.width = 256
+  canvas.height = 768
   const ctx = canvas.getContext('2d')!
   ctx.fillStyle = INK
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.translate(canvas.width / 2, canvas.height / 2)
   ctx.rotate(-Math.PI / 2)
   ctx.textBaseline = 'middle'
-  text(ctx, 'IFUHA.GITHUB.IO  +++', 0, 4, `800 76px ${DOT}`, CARD, 'center')
+  text(ctx, 'IFUHA.GITHUB.IO', 0, 4, `900 62px ${DOT}`, CARD, 'center')
   return canvas
 }
