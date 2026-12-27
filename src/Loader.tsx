@@ -117,7 +117,7 @@ export function Loader({ onOpen }: { onOpen: () => void }) {
       >
         <Background />
         <div className="absolute top-1/2 left-1/2 w-[86%] -translate-1/2 sm:w-[62%]">
-          <p className="mb-3 text-center font-sans text-4xl tabular-nums sm:text-5xl">
+          <p className="mb-3 text-center font-display text-5xl leading-none tabular-nums sm:text-6xl">
             <span className="bg-paper px-3">{Math.round(progress * 100)}%</span>
           </p>
           <div className="relative h-6 border bg-paper sm:h-8">
