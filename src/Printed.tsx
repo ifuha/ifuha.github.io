@@ -61,7 +61,9 @@ export function Printed({
     >
       <PrinterSlot phase={phase} className="-mx-2" />
 
-      <div className="flex flex-1 pb-12 [clip-path:inset(0_-1.5rem_-1.5rem)]">
+      <div
+        className={`flex flex-1 pb-12 ${phase === 'done' ? '' : '[clip-path:inset(0_-1.5rem_-1.5rem)]'}`}
+      >
         <div onAnimationEnd={finish} className={`relative flex flex-1 ${motion}`}>
           {/* Its shadow: the same sheet, all ink, set off to one side and a little out of focus. */}
           <div aria-hidden="true" className={`absolute inset-0 -z-1 bg-ink blur-[4px] ${shadow}`} />

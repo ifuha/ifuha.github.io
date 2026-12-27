@@ -22,6 +22,11 @@
   --animate-blink: blink 0.8s steps(2, jump-none) infinite;
   --animate-slide-x: slide-x 1.2s linear infinite;
   --animate-sweep: sweep 2.4s ease-in-out infinite alternate;
+  --animate-reel: reel 0.5s linear infinite;
+  /* The loader's bar and its two digits, all over the same two seconds. */
+  --animate-fill: fill 2s linear both;
+  --animate-tens: count 2s steps(10, jump-none) both;
+  --animate-units: count 0.2s steps(10, jump-none) 10 both;
 
   --animate-sway: sway 4s ease-in-out infinite alternate;
   --animate-print: print 2.4s both;
@@ -96,17 +101,42 @@
       opacity: 0;
     }
   }
+  /* One period of ticks-x. */
   @keyframes slide-x {
     to {
-      background-position-x: 40px;
+      transform: translateX(40px);
     }
   }
+  /* For a box as wide as the way to go, with the thing that sweeps at its left edge. */
   @keyframes sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  /* Shows one of GlobeReel's 15 frames at a time. */
+  @keyframes reel {
+    from,
+    6.66% {
+      opacity: 1;
+    }
+    6.67%,
+    to {
+      opacity: 0;
+    }
+  }
+  /* The last hundredth waits for the assets. */
+  @keyframes fill {
     from {
-      left: 0;
+      transform: scaleX(0);
     }
     to {
-      left: 100%;
+      transform: scaleX(0.99);
+    }
+  }
+  /* Runs a column of ten digits past its window. */
+  @keyframes count {
+    to {
+      transform: translateY(-90%);
     }
   }
 }

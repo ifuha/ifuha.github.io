@@ -1,0 +1,101 @@
+/*
+ * The page as a relief: each element stands --lift above its parent. Tailwind moves things with the
+ * translate and rotate properties, which leaves transform free for the lift.
+ */
+.relief-scene {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  perspective: 1800px;
+  background: #d6d6d6;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.relief-scene:active {
+  cursor: grabbing;
+}
+
+.relief-world {
+  --lift: 28px;
+  translate: 0 calc(var(--scroll) * -1);
+  transform-origin: 50% calc(var(--scroll) + 50vh);
+  background: var(--color-paper);
+  outline: 2px solid var(--color-ink);
+}
+
+.relief-world,
+.relief-world :not(svg *) {
+  transform-style: preserve-3d;
+  transition: transform 0.7s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.relief-world :not(svg *) {
+  transform: translateZ(var(--lift));
+  outline: 1px solid rgb(0 0 0 / 0.14);
+}
+
+/*
+ * Things laid under their siblings stay close to the parent. No outline: it would have the
+ * landscape's thousands of glyphs repainted on every frame.
+ */
+.relief-world .-z-1 {
+  --lift: 2px;
+  outline: none;
+}
+
+/* Whatever can be pressed stands out as a slab, and further still under the pointer. */
+.relief-world :is(a, button) {
+  transform: translateZ(90px);
+  background-color: var(--color-paper);
+  outline: 2px solid var(--color-ink);
+}
+.relief-world :is(a, button):is(:hover, [aria-current="page"]) {
+  background-color: var(--color-ink);
+}
+.relief-world :is(a, button):hover {
+  transform: translateZ(130px);
+  transition-duration: 0.25s;
+}
+.relief-world a.paper-sheet {
+  /* Closer layers, or the black lettering drifts over the next card's shadow. */
+  --lift: 10px;
+  background-color: #fcfbf7;
+}
+.relief-world :is(a, button)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color-ink);
+  transform: translateZ(-18px);
+  transition: opacity 0.3s;
+}
+
+/* These would flatten what is inside them. */
+.relief-world .isolate {
+  isolation: auto;
+}
+.relief-world .overflow-hidden:not([aria-hidden]) {
+  overflow: visible;
+}
+
+/* The ID card reads the pointer in flat page coordinates. */
+.relief-world canvas {
+  pointer-events: none;
+}
+
+.relief-world[data-relief="closing"] :not(svg *) {
+  transform: translateZ(0);
+}
+.relief-world[data-relief="closing"] :is(a, button)::before {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relief-world,
+  .relief-world :not(svg *) {
+    transition: none;
+  }
+}

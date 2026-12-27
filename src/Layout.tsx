@@ -2,6 +2,7 @@ import { Link, Outlet } from '@tanstack/react-router'
 import { useCallback, useState } from 'react'
 import { Barcode } from './Barcode.tsx'
 import { Loader } from './Loader.tsx'
+import { Relief } from './relief/Relief.tsx'
 
 const item =
   'flex h-11 items-center justify-center border-ink font-dot text-base font-extrabold not-first:border-l-2 hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper focus-visible:outline-none aria-[current=page]:bg-ink aria-[current=page]:text-paper'
@@ -13,7 +14,7 @@ export function Layout() {
   return (
     <>
       <Loader onOpen={finish} />
-      <div inert={loading}>
+      <Relief inert={loading}>
         <nav aria-label="メイン" className="grid grid-cols-4 border-b-2">
           <Link to="/" activeOptions={{ exact: true }} className={item}>
             profile
@@ -46,7 +47,7 @@ export function Layout() {
             source
           </a>
         </footer>
-      </div>
+      </Relief>
     </>
   )
 }

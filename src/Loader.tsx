@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Barcode } from './Barcode.tsx'
+import { GlobeReel } from './GlobeReel.tsx'
 import { HalftoneSphere } from './HalftoneSphere.tsx'
-import { reducedMotion } from './motion.ts'
-import { Contour, Cross, Globe, Levels, RingCode } from './marks.tsx'
+import { Contour, Cross, Levels, RingCode } from './marks.tsx'
 
-const MIN_MS = 2000
 const MAX_MS = 5000
 const OPEN_MS = 600
 
@@ -21,7 +20,7 @@ function assets(): Promise<unknown>[] {
 function Background() {
   return (
     <div className="absolute inset-0 text-dim">
-      <Globe spin={3} className="absolute top-[6%] left-[5%] size-28 text-ink sm:size-48" />
+      <GlobeReel className="absolute top-[6%] left-[5%] size-28 text-ink sm:size-48" />
       <RingCode
         value={__COMMIT__}
         className="absolute top-[8%] right-[8%] size-20 animate-turn-fast text-ink sm:size-32"
@@ -33,7 +32,7 @@ function Background() {
       />
       <Levels live className="absolute bottom-[9%] left-[6%] h-16 w-28 text-ink sm:h-24 sm:w-44" />
 
-      <HalftoneSphere live className="absolute top-[42%] left-[4%] size-36 text-ink max-lg:hidden" />
+      <HalftoneSphere className="absolute top-[42%] left-[4%] size-36 text-ink max-lg:hidden" />
 
       <div className="absolute top-[14%] left-1/2 size-24 -translate-x-1/2 max-sm:hidden">
         {[0, 1, 2].map((i) => (
@@ -48,11 +47,13 @@ function Background() {
 
       <div className="absolute bottom-[12%] left-1/2 w-56 -translate-x-1/2 max-md:hidden">
         <Barcode value={__COMMIT__} className="h-10 w-full" />
-        <span className="absolute -inset-y-2 w-px animate-sweep bg-signal" />
+        <span className="absolute inset-x-0 -inset-y-2 animate-sweep">
+          <span className="absolute inset-y-0 left-0 w-px bg-signal" />
+        </span>
       </div>
 
-      <div className="absolute inset-x-0 top-0 ticks-x h-3 animate-slide-x" />
-      <div className="absolute inset-x-0 bottom-0 ticks-x h-3 animate-slide-x [animation-direction:reverse]" />
+      <div className="absolute top-0 right-0 -left-10 ticks-x h-3 animate-slide-x" />
+      <div className="absolute right-0 bottom-0 -left-10 ticks-x h-3 animate-slide-x [animation-direction:reverse]" />
       <div className="absolute top-[30%] right-[3%] hatch h-24 w-6 max-sm:hidden" />
 
       <Cross className="top-[32%] left-[24%] animate-blink" />
@@ -68,32 +69,42 @@ function Background() {
   )
 }
 
+/** One place of the counter: 0 to 9 in a column, moved past a window one digit high. */
+function Digit({ className }: { className: string }) {
+  return (
+    <span className="inline-block h-[1em] overflow-hidden align-top">
+      <span className={`block ${className}`}>
+        {Array.from({ length: 10 }, (_, digit) => (
+          <span key={digit} className="block h-[1em]">
+            {digit}
+          </span>
+        ))}
+      </span>
+    </span>
+  )
+}
+
 /** Covers the page until its fonts and icon are ready, then opens from the middle. */
 export function Loader({ onOpen }: { onOpen: () => void }) {
-  const [progress, setProgress] = useState(0)
+  const [ready, setReady] = useState(false)
+  const [counted, setCounted] = useState(false)
   const [closed, setClosed] = useState(true)
-  const open = progress === 1
+  const open = ready && counted
 
+  // The motion is all CSS, as scripts have the page to build meanwhile. This only says when to stop.
   useEffect(() => {
-    const minimum = reducedMotion() ? 1 : MIN_MS
-    const pending = assets()
-    const start = performance.now()
-    let settled = 0
-    let frame = 0
-    const count = () => {
-      settled += 1
+    let left = false
+    void Promise.allSettled(assets()).then(() => {
+      if (!left) setReady(true)
+    })
+    const timer = setTimeout(() => {
+      setReady(true)
+      setCounted(true)
+    }, MAX_MS)
+    return () => {
+      left = true
+      clearTimeout(timer)
     }
-    for (const asset of pending) asset.then(count, count)
-
-    const tick = () => {
-      const elapsed = performance.now() - start
-      const ready = elapsed > MAX_MS ? 1 : settled / pending.length
-      const next = Math.min(1, elapsed / minimum, ready)
-      setProgress(next)
-      if (next < 1) frame = requestAnimationFrame(tick)
-    }
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
   }, [])
 
   useEffect(() => {
@@ -118,13 +129,23 @@ export function Loader({ onOpen }: { onOpen: () => void }) {
         <Background />
         <div className="absolute top-1/2 left-1/2 w-[86%] -translate-1/2 sm:w-[62%]">
           <p className="mb-3 text-center font-display text-5xl leading-none tabular-nums sm:text-6xl">
-            <span className="bg-paper px-3">{Math.round(progress * 100)}%</span>
+            <span className="bg-paper px-3">
+              {open ? (
+                100
+              ) : (
+                <>
+                  <Digit className="animate-tens motion-reduce:[animation-duration:1ms]" />
+                  <Digit className="animate-units motion-reduce:[animation-duration:1ms]" />
+                </>
+              )}
+              %
+            </span>
           </p>
           <div className="relative h-6 border bg-paper sm:h-8">
             <div className="hatch absolute inset-0" />
             <div
-              className="absolute inset-0 origin-left bg-ink"
-              style={{ transform: `scaleX(${progress})` }}
+              onAnimationEnd={() => setCounted(true)}
+              className={`absolute inset-0 origin-left bg-ink ${open ? '' : 'animate-fill motion-reduce:[animation-duration:1ms]'}`}
             />
           </div>
         </div>
