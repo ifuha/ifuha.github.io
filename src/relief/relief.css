@@ -37,8 +37,7 @@
 }
 
 /*
- * Things laid under their siblings stay close to the parent. No outline: it would have the
- * landscape's thousands of glyphs repainted on every frame.
+ * Things laid under their siblings stay close to the parent.
  */
 .relief-world .-z-1 {
   --lift: 2px;
